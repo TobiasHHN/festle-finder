@@ -1,0 +1,13 @@
+.git
+.gitignore
+Dockerfile
+.dockerignore
+*.md
+*.test
+*.out
+coverage.*
+.env
+.env.*
+.idea
+.vscode
+.DS_Store

@@ -1,0 +1,15 @@
+{
+  "key": "images/00000000-0000-4000-8000-000000000001/01JDX9Q6Z8M4V3T2R1P0N9K8J7.webp",
+  "url": "https://partyfinder-dev-mock-images.s3.eu-central-1.amazonaws.com/",
+  "fields": {
+    "key": "images/00000000-0000-4000-8000-000000000001/01JDX9Q6Z8M4V3T2R1P0N9K8J7.webp",
+    "Content-Type": "image/webp",
+    "Policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yN1QxMjowNTowMFoiLCJjb25kaXRpb25zIjpbeyJidWNrZXQiOiJwYXJ0eWZpbmRlci1kZXYtbW9jay1pbWFnZXMifSx7ImtleSI6ImltYWdlcy8wMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEvMDFKRFg5UTZaOE00VjNUMlIxUDBOOUs4Sjcud2VicCJ9XX0=",
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": "MOCKACCESSKEYEXAMPLE/20261127/eu-central-1/s3/aws4_request",
+    "X-Amz-Date": "20261127T120000Z",
+    "X-Amz-Security-Token": "MOCK-SECURITY-TOKEN-NOT-REAL",
+    "X-Amz-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "expiresAt": "2026-11-27T12:05:00Z"
+}

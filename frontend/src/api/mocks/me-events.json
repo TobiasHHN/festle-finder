@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "01JH8K4A1B2C3D4E5F6G7H8J9K",
+      "organizerId": "6f1c0e2a-3b4d-4e5f-8a9b-1c2d3e4f5a6b",
+      "status": "published",
+      "title": "Frühlingsparty im Hafen",
+      "description": "Vergangene Veranstaltung zur Saisoneröffnung.",
+      "type": "party",
+      "startsAt": "2026-04-18T19:00:00Z",
+      "endsAt": "2026-04-19T01:00:00Z",
+      "address": { "street": "Hafenstraße 4", "zip": "88045", "city": "Friedrichshafen", "country": "DE" },
+      "location": { "lat": 47.6498, "lng": 9.4803 },
+      "prices": [ { "label": "Eintritt", "amount": 800, "currency": "EUR" } ],
+      "menu": [],
+      "imageKeys": [],
+      "createdAt": "2026-03-01T10:00:00Z",
+      "updatedAt": "2026-03-02T11:00:00Z"
+    },
+    {
+      "id": "01JH8K4A1C3D4E5F6G7H8J9K0M",
+      "organizerId": "6f1c0e2a-3b4d-4e5f-8a9b-1c2d3e4f5a6b",
+      "status": "deleted",
+      "title": "Spontan-Rave am See",
+      "type": "other",
+      "startsAt": "2027-05-08T22:00:00Z",
+      "address": { "street": "Seestraße 20", "zip": "88045", "city": "Friedrichshafen", "country": "DE" },
+      "location": { "lat": 47.6512, "lng": 9.4765 },
+      "prices": [],
+      "menu": [],
+      "imageKeys": [],
+      "createdAt": "2026-11-10T09:00:00Z",
+      "updatedAt": "2026-11-12T14:00:00Z",
+      "deletedAt": "2026-11-12T14:00:00Z"
+    },
+    {
+      "id": "01JH8K4A1D4E5F6G7H8J9K0M1N",
+      "organizerId": "6f1c0e2a-3b4d-4e5f-8a9b-1c2d3e4f5a6b",
+      "status": "published",
+      "title": "Sommerfest am Bodensee",
+      "description": "Live-Musik und Grill.",
+      "type": "street_fest",
+      "startsAt": "2027-07-17T16:00:00Z",
+      "endsAt": "2027-07-17T23:00:00Z",
+      "address": { "street": "Seestraße 1", "zip": "88045", "city": "Friedrichshafen", "country": "DE" },
+      "location": { "lat": 47.6503, "lng": 9.4797 },
+      "prices": [ { "label": "Eintritt", "amount": 500, "currency": "EUR" } ],
+      "menu": [
+        { "name": "Bratwurst", "price": { "amount": 350, "currency": "EUR" } },
+        { "name": "Wasser" }
+      ],
+      "imageKeys": [],
+      "createdAt": "2026-11-01T10:00:00Z",
+      "updatedAt": "2026-11-01T10:00:00Z"
+    }
+  ],
+  "nextCursor": null
+}

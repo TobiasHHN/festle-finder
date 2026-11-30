@@ -1,0 +1,6 @@
+# Copy to infra/terraform.tfvars (git-ignored). Never commit real addresses.
+# Stage and owner stay on the command line: -var stage=dev-<name> -var owner=<name>
+# Optional. Alarms and the alert e-mail are only needed for a stage with a monitoring module.
+
+# alert_email   = "team@example.com"   # SNS e-mail subscription for the alarms. null = no subscription.
+# enable_alarms = true                 # null (default) = on for prod, off for dev-<name>.

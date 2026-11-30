@@ -1,0 +1,139 @@
+<mxGraphModel adaptiveColors="auto" dx="1400" dy="900" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="920">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="cloud" value="AWS Cloud" style="points=[];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" vertex="1" parent="1">
+      <mxGeometry x="180" y="20" width="1180" height="860" as="geometry"/>
+    </mxCell>
+    <mxCell id="cogbox" value="Amazon Cognito" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#DD344C;dashed=1;verticalAlign=top;align=left;spacingLeft=10;fontColor=#DD344C;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="230" y="540" width="430" height="310" as="geometry"/>
+    </mxCell>
+    <mxCell id="users" value="Users&lt;br&gt;(viewer / creator)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;labelPosition=left;verticalLabelPosition=middle;verticalAlign=middle;align=right;spacingRight=4;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+      <mxGeometry x="50" y="360" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="admins" value="Admins" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" vertex="1" parent="1">
+      <mxGeometry x="50" y="740" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="cf" value="Amazon CloudFront" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="1">
+      <mxGeometry x="300" y="80" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="s3web" value="S3 Bucket&lt;br&gt;(Static Website)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="520" y="80" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="s3img" value="S3 Bucket&lt;br&gt;(Image Uploads)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="760" y="80" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="apigw" value="API Gateway v2&lt;br&gt;(HTTP API)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=top;verticalAlign=bottom;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" vertex="1" parent="1">
+      <mxGeometry x="300" y="360" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="ecs" value="AWS Lambda&lt;br&gt;(Backend, container image)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+      <mxGeometry x="760" y="360" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="ddb" value="Amazon DynamoDB&lt;br&gt;(on-demand)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="1">
+      <mxGeometry x="1040" y="360" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="ecr" value="Amazon ECR&lt;br&gt;(Backend Docker Image)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;" vertex="1" parent="1">
+      <mxGeometry x="760" y="600" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="cw" value="Amazon CloudWatch&lt;br&gt;(Logs, Metrics)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" vertex="1" parent="1">
+      <mxGeometry x="1040" y="600" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="userpool" value="User Pool" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;" vertex="1" parent="1">
+      <mxGeometry x="270" y="580" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="adminpool" value="Admin Pool" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;" vertex="1" parent="1">
+      <mxGeometry x="270" y="740" width="78" height="78" as="geometry"/>
+    </mxCell>
+    <mxCell id="groups" value="User Pool groups" style="rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#DD344C;dashed=1;verticalAlign=top;align=center;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+      <mxGeometry x="400" y="565" width="170" height="110" as="geometry"/>
+    </mxCell>
+    <mxCell id="gviewer" value="viewer" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#FBE3E6;strokeColor=#DD344C;fontColor=#232F3E;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="420" y="595" width="130" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="gcreator" value="creator" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#FBE3E6;strokeColor=#DD344C;fontColor=#232F3E;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="420" y="635" width="130" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="note" value="&lt;b&gt;Backend: AWS Lambda with a Docker container image (scale to zero, no VPC / NAT / ALB)&lt;/b&gt;&lt;br&gt;• The backend Docker image is pushed to ECR; Lambda runs it. The AWS Lambda Web Adapter lets the existing HTTP server (e.g. Express / FastAPI) run unchanged.&lt;br&gt;• One function for the whole API. Each execution environment handles 1 request at a time and is reused while warm; Lambda adds environments for parallel requests and removes them when idle.&lt;br&gt;• Lambda reaches DynamoDB and S3 over AWS APIs with its IAM role, so no VPC or NAT Gateway is needed.&lt;br&gt;• Everything bills per request: CloudFront, S3, API Gateway HTTP API, Cognito, Lambda, DynamoDB on-demand.&lt;br&gt;• Limits: API Gateway integration timeout 30 s, image ≤ 10 GB, cold start ≈ 1–3 s on the first request after idle." style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;fillColor=#F5F5F5;strokeColor=#AAB7B8;fontColor=#232F3E;align=left;verticalAlign=top;spacing=10;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="700" y="720" width="640" height="140" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1" value="HTTPS (website)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="cf">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="70" y="119"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e2" value="OAC" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;" edge="1" parent="1" source="cf" target="s3web">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e3" value="/images/* (OAC)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cf" target="s3img">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="339" y="50"/>
+          <mxPoint x="799" y="50"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e4" value="image upload (presigned PUT URL)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#7AA116;rounded=0;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="s3img">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="109" y="230"/>
+          <mxPoint x="700" y="230"/>
+          <mxPoint x="700" y="119"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e5" value="API calls + JWT" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;" edge="1" parent="1" source="users" target="apigw">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e6" value="sign-in → JWT" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="userpool">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="89" y="619"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e7" value="sign-in → JWT" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;" edge="1" parent="1" source="admins" target="adminpool">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e8" value="admin API + JWT" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;jumpStyle=arc;jumpSize=10;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="admins" target="apigw">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="109" y="500"/>
+          <mxPoint x="320" y="500"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e9" value="JWT authorizers&lt;br&gt;(both pools)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#DD344C;rounded=0;dashed=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="apigw" target="cogbox">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e10" style="endArrow=none;html=1;strokeColor=#DD344C;dashed=1;" edge="1" parent="1" source="userpool" target="groups">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e11" value="Lambda proxy integration" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;" edge="1" parent="1" source="apigw" target="ecs">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e12" value="read / write&lt;br&gt;(IAM role)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;" edge="1" parent="1" source="ecs" target="ddb">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e13" value="signs presigned URLs,&lt;br&gt;manages objects" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#7AA116;rounded=0;dashed=1;" edge="1" parent="1" source="ecs" target="s3img">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e14" value="container image&lt;br&gt;(on deploy)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#545B64;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" edge="1" parent="1" source="ecr" target="ecs">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="720" y="639"/>
+          <mxPoint x="720" y="422"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e15" value="logs &amp;amp; metrics" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#E7157B;rounded=0;dashed=1;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ecs" target="cw">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="960" y="422"/>
+          <mxPoint x="960" y="639"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

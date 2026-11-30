@@ -1,0 +1,11 @@
+{
+  "userId": "6f1c0e2a-4b7d-4c1e-9a3f-1d2e3f4a5b6c",
+  "displayName": "Seefest e.V.",
+  "contact": "info@seefest.example.org",
+  "note": "Wir organisieren seit 2015 das Sommerfest am See.",
+  "status": "pending",
+  "createdAt": "2026-11-27T10:00:00Z",
+  "updatedAt": "2026-11-27T10:00:00Z",
+  "decidedBy": null,
+  "decidedAt": null
+}
