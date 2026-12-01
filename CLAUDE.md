@@ -157,13 +157,22 @@ cd frontend && npm ci && npm run typecheck && npm test        # quality gate
 cd frontend && EXPO_PUBLIC_USE_MOCKS=true npx expo start --web # dev against mock data (no backend needed)
 cd frontend && EXPO_PUBLIC_API_URL=<api-url> npx expo export --platform web   # static build -> dist/ (uploaded by 011)
 cd frontend && npm run check:build && npm run check:secrets   # after export: hashed assets present, no secrets
-# infra (Terraform, ADR-001). Stage: dev-<name> (lowercase) or prod. Deploy scripts come with feature 011.
-# bootstrap: once per AWS account, local state (human only)
+# infra (Terraform, ADR-001) via make (feature 011). Stage: dev-<name> (lowercase) or prod. `make help` lists targets.
+# first-time setup: bootstrap once per AWS account (human only, local state), `aws login` (short-lived credentials),
+#   Docker running. Tools: terraform, aws, docker, node/npm, go, git, jq (checked by the scripts)
 cd infra/bootstrap && terraform init && terraform apply -var budget_email=<address>
-# stage: always your own dev-<name>; keep the key and -var stage in sync
-cd infra && terraform init -backend-config="bucket=partyfinder-tfstate-<account-id>" -backend-config="key=partyfinder/dev-<name>.tfstate" -backend-config="region=eu-central-1"
-cd infra && terraform plan -var stage=dev-<name> -var owner=<name>
-#   optional: -var alert_email=<address> -var enable_alarms=true (alarms default on for prod only, feature 010); real addresses only via -var or git-ignored terraform.tfvars
+make check                                    # quality gates (gofmt, vet, tests, typecheck, terraform fmt/validate)
+make plan STAGE=dev-<name>                    # validate + plan, no changes
+make deploy STAGE=dev-<name>                  # gates, ECR, image build/push, apply with digest, web upload + invalidation
+make deploy-infra STAGE=dev-<name>            # apply infra only, keeps the deployed image
+make deploy-backend STAGE=dev-<name>          # ECR, image build/push, apply with digest
+make deploy-frontend STAGE=dev-<name>         # web export, S3 upload, CloudFront invalidation
+make test-scripts                             # offline tests of the deploy scripts (stubbed CLIs, no AWS)
+#   optional: OWNER=<name> (default: part after dev-, `team` on prod), ALERT_EMAIL=<address>, ENABLE_ALARMS=true (feature 010),
+#   SKIP_CHECKS=1 (dev only: skips the gates with a warning), CONFIRM=prod (prod only: clean `main` == `origin/main`;
+#   prod applies are interactive). Real addresses only via env vars or git-ignored terraform.tfvars.
+#   ALERT_EMAIL/ENABLE_ALARMS are passed only when set, so a later deploy without them resets them (see infra/README.md).
+# agents never run deploy targets unless the human asks (rule 5)
 # infra tests (offline, mocked provider, no credentials)
 cd infra && terraform init -backend=false && terraform test
 cd infra/bootstrap && terraform init -backend=false && terraform test

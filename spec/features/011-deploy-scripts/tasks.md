@@ -1,0 +1,157 @@
+---
+id: 011
+plan: ./plan.md
+---
+
+# 011 – Tasks
+
+Each task is small enough for one implementer run. Agents: `implementer` (writes code), `explorer` (read-only research), `reviewer` (read-only verification), `scribe` (docs).
+Tasks with disjoint files may run in parallel.
+
+**Order / parallelism:**
+- T-1 (Terraform output) and T-11 (ARCHITECTURE fix) are independent of everything else and can run any time, in parallel.
+- T-2 (test harness) comes first for the scripts. T-3 then T-4 follow, one after the other (both edit `lib.sh`).
+- After T-4, **`lib.sh` and the stubs are frozen**: T-5, T-6, T-7 and T-8 each own one script plus one test file and run in parallel. If one needs a new helper, it goes into its own script, not `lib.sh`.
+- T-9 wires everything into `deploy.sh` and the `Makefile` (needs T-1, T-5…T-8). T-10 (docs) follows T-9. T-12 is the manual smoke run by the human (deferred smoke session, ROADMAP Phase 2).
+
+Rules for every implementer task: bash with `set -euo pipefail`, all variables quoted, no GNU-only flags (macOS BSD tools + GNU Make 3.81), no real AWS/Docker calls in tests, `bash -n` on touched scripts and `make test-scripts` (once it exists) green before reporting.
+
+- [x] **T-1** Terraform output `image_digest`:
+  - `infra/outputs.tf`: `output "image_digest"` with `value = var.image_digest` and description "Digest of the deployed API image. null until the API is deployed. Read by the deploy scripts (011)."
+  - `infra/tests/api.tftest.hcl`: in the run with a digest assert `output.image_digest == <that digest>`; in a run without a digest assert `output.image_digest == null`.
+  - Done when `cd infra && terraform fmt -check -recursive && terraform init -backend=false && terraform validate && terraform test` is green.
+  - area: infra
+  - covers: AC-11
+  - agent: implementer
+  - files: infra/outputs.tf, infra/tests/api.tftest.hcl
+- [x] **T-2** Test harness and CLI stubs (no production logic yet):
+  - `scripts/tests/run.sh`: runs every `scripts/tests/test_*.sh` in a fresh temp dir, also runs `bash -n` on all `scripts/**/*.sh` and `shellcheck` if installed. Prints PASS/FAIL per test, exits non-zero if any fails.
+  - `scripts/tests/helpers.sh`: `setup_stubs` (temp `STUB_DIR`, `STUB_LOG`, prepends `scripts/tests/stubs` to `PATH`), `stub_respond <cmd> <argv-substring> <exit> <stdout>` (canned responses, first match wins, default exit 0 with empty output), `assert_eq`, `assert_contains`, `assert_not_contains`, `assert_log_contains`, `assert_log_order <pattern1> <pattern2> …`, `assert_exit <code> <cmd…>`.
+  - `scripts/tests/stubs/{aws,terraform,docker,git,npm,npx,go,gofmt,node}`: generic, each appends `"<cmd> <argv>"` plus selected env (`EXPO_PUBLIC_*`, `NODE_ENV`) for `npx` to `$STUB_LOG`, then answers from the responses registered via `stub_respond`. A stub can be "removed" by a helper `hide_cmd <cmd>` (for AC-3 tests).
+  - `scripts/tests/test_harness.sh`: self-test of the helpers (a matched response, the default response, log order).
+  - `Makefile` (root) with only `help` and `test-scripts` targets for now; `help` lists targets from `## ` comments.
+  - Done when `make test-scripts` is green.
+  - area: test
+  - covers: (enables all offline AC tests)
+  - agent: implementer
+  - files: Makefile, scripts/tests/run.sh, scripts/tests/helpers.sh, scripts/tests/stubs/*, scripts/tests/test_harness.sh
+- [x] **T-3** `scripts/deploy/lib.sh` core helpers + tests:
+  - `log`, `step <n> <N> <msg>` (`==> [n/N] msg`), `die`.
+  - `validate_stage` (regex `^(dev-[a-z]+|prod)$`, message names the format).
+  - `preflight [--docker]`: `command -v` for terraform, aws, docker, node, npm, go, git, jq (names the missing one); `docker info` only with `--docker`; `aws sts get-caller-identity --query Account --output text` sets `ACCOUNT_ID`, else "run `aws login`". Exports `AWS_REGION=eu-central-1`.
+  - `resolve_owner` (`OWNER` override; `dev-x` → `x`; `prod` → `team`).
+  - `tf_init <stage>` (`terraform -chdir=infra init -reconfigure -input=false` with bucket/key/region backend config).
+  - `tf_vars` (stage, owner, optional `alert_email`, `enable_alarms` only when set), `tf_apply_flags` (`-input=false -auto-approve` on dev, `-input=false` on prod).
+  - `tf_out <name>` (`terraform -chdir=infra output -json <name> | jq -r '. // empty'`), `deployed_digest` (= `tf_out image_digest`).
+  - Tests: `scripts/tests/test_stage.sh` (AC-2: bad/missing stages, no stub calls logged), `test_preflight.sh` (AC-3), `test_tf.sh` (AC-5, AC-6, AC-18 flags), sourcing `lib.sh` directly.
+  - area: test
+  - covers: AC-2, AC-3, AC-5, AC-6, AC-18
+  - agent: implementer (after T-2)
+  - files: scripts/deploy/lib.sh, scripts/tests/test_stage.sh, scripts/tests/test_preflight.sh, scripts/tests/test_tf.sh
+- [x] **T-4** `prod_guard` in `lib.sh` + tests:
+  - No-op for `dev-*`. For `prod`: branch must be `main`, `git status --porcelain` empty, `git fetch origin main` then `git rev-parse HEAD` == `git rev-parse origin/main`, `CONFIRM=prod`. Collect all failures, print each, then exit 1.
+  - `scripts/tests/test_prod.sh`: one case per failed condition (message names it), all four failing together (all named), all satisfied (returns 0), dev stage (no git calls).
+  - area: test
+  - covers: AC-17
+  - agent: implementer (after T-3)
+  - files: scripts/deploy/lib.sh, scripts/tests/test_prod.sh
+- [x] **T-5** `scripts/deploy/check.sh` (quality gates) + tests:
+  - Runs in order: in `backend/` `gofmt -l .` (fails if it prints anything), `go vet ./...`, `go test ./...`; in `frontend/` `npm ci`, `npm run typecheck`, `npm test`; in `infra/` `terraform fmt -check -recursive`, `terraform init -backend=false -input=false`, `terraform validate`. Stops at the first failure.
+  - Skip logic as a function `maybe_check <stage>`: `SKIP_CHECKS=1` on `dev-*` → warning, skip; on `prod` → message "SKIP_CHECKS ignored on prod", run.
+  - `scripts/tests/test_check.sh`: all gates logged in order; `gofmt -l` printing a file → exit ≠ 0 and no later gates; skip on dev; no skip on prod.
+  - area: test
+  - covers: AC-15, AC-16
+  - agent: implementer (after T-4, parallel with T-6, T-7, T-8)
+  - files: scripts/deploy/check.sh, scripts/tests/test_check.sh
+- [x] **T-6** `scripts/deploy/infra.sh` and `scripts/deploy/plan.sh` + tests:
+  - `infra.sh <stage>`: validate, preflight, prod_guard, tf_init, `terraform apply <flags> <tf_vars>` plus `-var image_digest=<deployed>` only when `deployed_digest` is non-empty.
+  - `plan.sh <stage>`: validate, preflight (no docker), tf_init, `terraform validate`, `terraform plan <tf_vars> [-var image_digest=<deployed>]`. No prod guard (read-only), no apply.
+  - `scripts/tests/test_infra.sh` (digest present → passed; null → not passed), `scripts/tests/test_plan.sh` (validate + plan logged with digest; no `apply`, `docker`, `aws s3`, `aws cloudfront` in log).
+  - area: test
+  - covers: AC-11, AC-14
+  - agent: implementer (after T-4, parallel with T-5, T-7, T-8)
+  - files: scripts/deploy/infra.sh, scripts/deploy/plan.sh, scripts/tests/test_infra.sh, scripts/tests/test_plan.sh
+- [x] **T-7** `scripts/deploy/backend.sh` + tests:
+  - `backend.sh <stage>` (also callable as functions from `deploy.sh`): validate, preflight `--docker`, prod_guard, tf_init, `terraform apply <flags> <tf_vars> -target=module.ecr`, read `ecr_repository_url`, ECR login (`aws ecr get-login-password | docker login --username AWS --password-stdin <registry host>`).
+  - Tag: `git rev-parse HEAD:backend | cut -c1-12`; if `git status --porcelain -- backend` is non-empty → `<hash>-dirty-$(date -u +%Y%m%d%H%M%S)`.
+  - If `aws ecr describe-images --repository-name partyfinder-<stage>-api --image-ids imageTag=<tag>` succeeds → log "image exists, skipping build". Else `docker buildx build --platform linux/arm64 --provenance=false --sbom=false --push -t <repo>:<tag> backend/`.
+  - Digest from `aws ecr describe-images … --query 'imageDetails[0].imageDigest' --output text`, checked against `^sha256:[0-9a-f]{64}$`.
+  - Full `terraform apply <flags> <tf_vars> -var image_digest=<digest>`.
+  - `scripts/tests/test_backend.sh`: order ECR apply → login → buildx → describe-images → apply with digest (AC-7 steps 2-4); tag exists → no buildx, same digest (AC-9 offline); dirty tree → `-dirty-` tag; no `npx`/`aws s3` calls (AC-10); failing buildx → no final apply.
+  - area: test
+  - covers: AC-7, AC-9, AC-10
+  - agent: implementer (after T-4, parallel with T-5, T-6, T-8)
+  - files: scripts/deploy/backend.sh, scripts/tests/test_backend.sh
+- [x] **T-8** `scripts/deploy/frontend.sh` + tests:
+  - `frontend.sh <stage>`: validate, preflight, prod_guard, tf_init, read outputs (`api_url`, `cognito_user_pool_domain`, `cognito_user_pool_client_id`, `cognito_admin_pool_domain`, `cognito_admin_pool_client_id`, `cloudfront_domain_name`, `cloudfront_distribution_id`, `site_bucket_name`). Empty `api_url` → exit 1 with "run make deploy or make deploy-backend first".
+  - In `frontend/`: `npm ci`, then `npx expo export --platform web` with the six `EXPO_PUBLIC_*` vars, `EXPO_PUBLIC_USE_MOCKS=false`, `NODE_ENV=production` exported (plan table).
+  - Bundle check: `grep -rq` in `dist/` for the `api_url` and the user client ID; fail before upload if either is missing.
+  - `npm run check:build`, `npm run check:secrets`.
+  - Upload passes (plan decision 7) in order: `_expo/` + `assets/` immutable; other non-HTML no-cache; `*.html` no-cache; final `aws s3 sync dist/ s3://<bucket>/ --delete --size-only`; then `aws cloudfront create-invalidation --distribution-id <id> --paths /index.html`.
+  - `scripts/tests/test_frontend.sh`: `npx` env matches stubbed outputs and `USE_MOCKS=false` (AC-12); empty `api_url` → exit ≠ 0, no `npx`; bundle check failing → no `aws s3`; `check:build`/`check:secrets` before any `aws s3`, failing check → no upload; s3 passes in order with the cache-control values; `--delete` pass; invalidation last (AC-13). The test creates a fake `frontend/dist` only inside its temp dir (use a `FRONTEND_DIR` override env var in the script for this; default `frontend/`).
+  - area: test
+  - covers: AC-12, AC-13
+  - agent: implementer (after T-4, parallel with T-5, T-6, T-7)
+  - files: scripts/deploy/frontend.sh, scripts/tests/test_frontend.sh
+- [x] **T-9** `scripts/deploy/deploy.sh` + full `Makefile`:
+  - `deploy.sh <stage>`: validate, preflight `--docker`, prod_guard, summary (stage, `ACCOUNT_ID`, `eu-central-1`, step list) before any terraform call, `maybe_check`, backend steps, frontend steps, then print `Site: https://<cloudfront_domain_name>` and `API: <api_url>`. Stops at the first failure.
+  - `Makefile`: targets `help`, `check`, `plan`, `deploy`, `deploy-infra`, `deploy-backend`, `deploy-frontend`, `test-scripts`, each with a `## ` description, passing `STAGE` and the optional env vars through. A missing `STAGE` fails in the script (AC-2), not with a Make error.
+  - `scripts/tests/test_make.sh`: `make help` lists the six targets (AC-1); `make deploy` without `STAGE` → exit ≠ 0 with format message (AC-2).
+  - `scripts/tests/test_deploy.sh`: summary before first terraform call (AC-4); full order check → ECR apply → buildx → apply with digest → expo export → s3 → invalidation, with a failing stub at each step stopping the later ones (AC-7); URLs printed at the end (AC-8 offline part); `SKIP_CHECKS=1` dev skips gates (AC-16).
+  - area: test
+  - covers: AC-1, AC-2, AC-4, AC-7, AC-8, AC-16
+  - agent: implementer (after T-1, T-5…T-8)
+  - files: scripts/deploy/deploy.sh, Makefile, scripts/tests/test_make.sh, scripts/tests/test_deploy.sh
+- [x] **T-10** Docs for the deploy flow:
+  - CLAUDE.md §8 "Commands": replace the per-stage raw `terraform init/plan` lines with the `make` targets, variables (`STAGE`, `OWNER`, `ALERT_EMAIL`, `ENABLE_ALARMS`, `SKIP_CHECKS`, `CONFIRM`), `make test-scripts`, and first-time setup (bootstrap once per account, `aws login`, Docker running). Keep bootstrap and offline-test lines.
+  - `infra/README.md`: prerequisites (Docker, make, Node, Go, jq), per-stage section rewritten around `make`, the warning that a raw `terraform apply` without `image_digest` removes the API, `image_digest` in the outputs table, teardown stays raw `terraform destroy` (human only), line 146 (`aws s3 sync` is 011) updated.
+  - Shared file (CLAUDE.md): small commit, announce in team chat.
+  - area: docs
+  - covers: AC-19
+  - agent: scribe (after T-9)
+  - files: CLAUDE.md, infra/README.md
+- [x] **T-11** Correct ARCHITECTURE §5 (plan R-5):
+  - Bootstrap is feature 001; the ECR lifecycle (keep 10) exists in `modules/ecr` (002); images are tagged with the `backend/` tree hash (immutable repo), and the Lambda points at the digest; §4/§5 "S3 website bucket" → private site bucket behind CloudFront OAC; mention the `image_digest` output and the cache-control rules of plan decision 7.
+  - Shared file: small commit, announce in team chat.
+  - area: docs
+  - covers: (plan R-5, supports AC-19)
+  - agent: scribe (any time)
+  - files: spec/architecture/ARCHITECTURE.md
+- [ ] **T-12** Manual smoke on the owner's stage (human only, CLAUDE.md rule 5; deferred smoke session, ROADMAP Phase 2):
+  - Fresh or existing `dev-<owner>`: `make deploy STAGE=dev-<owner>` → site URL shows the Expo app (not the placeholder), `curl <api>/health` → 200 (AC-8); Lambda accepts the image (plan R-2).
+  - Run `make deploy` again → "image exists, skipping build", same digest, Terraform "No changes" (AC-9).
+  - With a `frontend/.env` pointing at another stage/mocks: the deployed bundle still contains this stage's user client ID (AC-12, plan R-1).
+  - `make deploy STAGE=prod` from a feature branch → refused without any AWS change (AC-17 sanity check; do not complete a prod deploy here).
+  - area: test
+  - covers: AC-8, AC-9, AC-12, AC-17
+  - agent: human (results recorded by reviewer in T-V1)
+  - files: -
+  - **Run 1 (2026-12-01, dev-philipp, university account):** `make deploy` on a fresh stage passed end-to-end (9 gates, ECR, build+push tag `841e2ade9e30`, 44 resources, web upload, invalidation). Site serves the Expo app (no placeholder); `index.html` `no-cache`, hashed JS `public, max-age=31536000, immutable`; SPA route 200. Image manifest is single-platform (`manifest.v2+json`), so plan R-2 is resolved.
+  - **Blocker outside 011:** `GET /health` → 500, Lambda `Runtime.InvalidEntrypoint` (container never starts). Cause is in `backend/Dockerfile` (feature 003: `provided:al2023` + `CMD`), not in the deploy scripts. Needs a 003 follow-up before AC-8 can pass.
+  - **Still open:** AC-8 (`/health` 200), AC-9 (second deploy), AC-12 `.env` check, AC-17 prod refusal. Stage destroyed again after run 1.
+  - Local setup issues found on the way (not 011 bugs): Go 1.17 too old for `go.mod` 1.23 (preflight could check the Go version), root-owned `~/.npm`, 5 frontend tests time out on a cold Jest cache (pass on rerun).
+
+- [x] **T-13** Follow-up from review (F3): `frontend.sh` must fail when any Cognito output (`cognito_user_pool_domain`, `cognito_user_pool_client_id`, `cognito_admin_pool_domain`, `cognito_admin_pool_client_id`) is empty; an empty client ID would make the bundle grep pass vacuously. Add test cases.
+  - area: test
+  - covers: AC-12
+  - agent: implementer
+  - files: scripts/deploy/frontend.sh, scripts/tests/test_frontend.sh
+- [x] **T-14** Follow-up from review (F2): document that `ALERT_EMAIL`/`ENABLE_ALARMS` are only passed when set, so a later deploy without them resets them (alert subscription removed, alarms back to the stage default). Recommend the git-ignored `infra/terraform.tfvars`, which Terraform auto-loads because the scripts run with `-chdir=infra`.
+  - area: docs
+  - covers: AC-6, AC-19
+  - agent: scribe
+  - files: infra/README.md, CLAUDE.md (§8 comment line only)
+
+## Final (mandatory)
+- [ ] **T-V1** Verify all ACs (run `/spec-verify 011`; every AC passes with test evidence)
+  - area: test
+  - covers: all
+  - agent: reviewer
+- [ ] **T-V2** Update README section(s) listed in the spec's "README impact" (Infrastructure as Code: deploy flow, `make` targets, per-stage state, prod guard)
+  - area: docs
+  - covers: -
+  - agent: scribe
+- [ ] **T-V3** Set spec status to `done` (frontmatter and `spec/features/README.md` row)
+  - area: docs
+  - covers: -
+  - agent: scribe

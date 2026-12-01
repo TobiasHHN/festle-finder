@@ -94,3 +94,8 @@ output "api_access_log_group" {
   description = "API Gateway access log group name. null until image_digest is set."
   value       = one(module.api[*].access_log_group_name)
 }
+
+output "image_digest" {
+  description = "Digest of the deployed API image. null until the API is deployed. Read by the deploy scripts (011)."
+  value       = var.image_digest
+}

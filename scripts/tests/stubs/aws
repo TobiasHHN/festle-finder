@@ -1,0 +1,2 @@
+#!/bin/bash
+STUB_CMD=aws exec /bin/bash "$(dirname "$0")/_stub.sh" "$@"

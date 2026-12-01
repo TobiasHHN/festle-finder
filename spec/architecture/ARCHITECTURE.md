@@ -46,7 +46,7 @@ Things we left out on purpose, since they are billed per hour:
 
 ### 2.1 Load website
 ```
-Browser ──HTTPS──▶ CloudFront ──OAC──▶ S3 (static website bucket, Expo web export)
+Browser ──HTTPS──▶ CloudFront ──OAC──▶ S3 (private site bucket via OAC, Expo web export)
 ```
 
 ### 2.2 Sign-in
@@ -226,7 +226,7 @@ Source: [CONVENTIONS §2](../CONVENTIONS.md). The table is copied here as the ov
 ## 4. Frontend hints
 
 - **Expo (React Native) with Expo Router**, TypeScript strict (CONVENTIONS §4). Screens in `app/`, feature code in `src/features/<feature>/`, API client in `src/api/` (one typed function per route).
-- **Web first** (NFR-6): the web build is `npx expo export --platform web`. The output is static files, uploaded to the S3 website bucket by the deploy script. Native iOS/Android builds only if time is left.
+- **Web first** (NFR-6): the web build is `npx expo export --platform web`. The output is static files, uploaded to the private S3 site bucket by the deploy script and served through CloudFront (OAC). Native iOS/Android builds only if time is left.
 - **Map:** Leaflet with OpenStreetMap tiles, through `react-leaflet` in `*.web.tsx` files ([ADR-003](../decisions/ADR-003-expo-map-library.md)). `react-native-maps` has no web support, so it is not used for the web build. Map tiles are fetched by the browser from OpenStreetMap.
 - **Auth library:** not decided yet, decided in feature 002. Options: [AWS Amplify Auth](https://docs.amplify.aws/) (`aws-amplify/auth`) or a generic OIDC client (`oidc-client-ts`) with the Cognito Hosted UI.
   - Two Cognito **app clients**: one in the User Pool (main app) and one in the Admin Pool (`/admin` route).
@@ -235,7 +235,7 @@ Source: [CONVENTIONS §2](../CONVENTIONS.md). The table is copied here as the ov
 - **Role-based UI:** read `cognito:groups` from the ID token to show or hide "create event", "upload" and "organizer request". This is only for UX: the backend **must** check again (NFR-3).
 - **Admin UI:** a hidden `/admin` route in the same Expo app, with a separate sign-in against the Admin Pool. Built in feature 015 (GeneralSpecs Q-8).
 - **SPA routing on CloudFront:** map 403/404 errors to `/index.html` (status 200), so deep links work. Default root object: `index.html`.
-- **Caching:** hashed asset files → long cache; `index.html` → `no-cache`. After a deploy, the deploy script runs a CloudFront invalidation for `/index.html` (`aws cloudfront create-invalidation --paths "/index.html"`).
+- **Caching** (set by the deploy script, feature 011): `_expo/` and `assets/` → `Cache-Control: public, max-age=31536000, immutable`; everything else, including `*.html`, → `no-cache`. HTML is uploaded last, stale objects are removed (`aws s3 sync --delete`), and then the script runs a CloudFront invalidation for `/index.html` (`aws cloudfront create-invalidation --paths "/index.html"`).
 - **Images:** display via `https://<cloudfront-domain>/<key>` (the key starts with `images/`). Resize or compress on the client before uploading to save storage and bandwidth.
 - **Config:** only via `EXPO_PUBLIC_*` env vars at build time (API URL, User Pool and Admin Pool IDs and client IDs, CloudFront domain, `EXPO_PUBLIC_USE_MOCKS`). They are not secrets.
 - **Mock data:** `frontend/src/api/mocks/*.json`, in the exact shapes of CONVENTIONS §2. Switch with `EXPO_PUBLIC_USE_MOCKS=true`. Streams A and C build against it before the backend exists.
@@ -248,15 +248,16 @@ Source: [CONVENTIONS §2](../CONVENTIONS.md). The table is copied here as the ov
 - **Infrastructure as code:** **Terraform ≥ 1.10** with the AWS provider ([ADR-001](../decisions/ADR-001-iac-tool.md)).
   - Root module in `infra/`, with modules `auth` (Cognito User Pool and Admin Pool), `data` (DynamoDB, S3 image bucket), `api` (HTTP API, Lambda, authorizers), `web` (S3 site bucket, CloudFront) and `ecr`.
   - The stage is a variable: `-var stage=dev-<name>`. Naming and tags follow CONVENTIONS §1 (`partyfinder-<stage>-<resource>`, tags `project`, `stage`, `owner`).
-  - **State:** an S3 backend with one key per stage (`partyfinder/<stage>.tfstate`) and native S3 locking (`use_lockfile = true`). No lock table. The state bucket is created once by a bootstrap step (feature 011). `.terraform.lock.hcl` is committed. State files are never committed.
-- **Deployment (manual, no CI):** each engineer deploys from a laptop with short-lived credentials (`aws login` or SSO). There is no GitHub Actions or other pipeline. Deploy scripts (feature 011) run the steps in order:
+  - **State:** an S3 backend with one key per stage (`partyfinder/<stage>.tfstate`) and native S3 locking (`use_lockfile = true`). No lock table. The state bucket `partyfinder-tfstate-<account-id>` is created once per AWS account by the bootstrap root `infra/bootstrap` (feature 001), with local state. `.terraform.lock.hcl` is committed. State files are never committed.
+- **Deployment (manual, no CI):** each engineer deploys from a laptop with short-lived credentials (`aws login` or SSO). There is no GitHub Actions or other pipeline. Deploy scripts (feature 011, `scripts/deploy/`) run the steps in order:
   1. `terraform apply -target=module.ecr` (creates the ECR repository)
-  2. `docker build --platform linux/arm64` and push to ECR, tagged with the digest
-  3. `terraform apply -var image_digest=...` (updates the Lambda to the new image)
-  4. Build the Expo web export, `aws s3 sync` it to the site bucket, and run the CloudFront invalidation
-  - Entry point: `make deploy STAGE=dev-<name>`. `terraform validate` and `terraform plan` run in `/spec-verify` in place of a synth step.
-  - Stages: `dev-<name>` per engineer and `prod`, region `eu-central-1` (CONVENTIONS §1). Only code from `main` is deployed to `prod`.
-- **ECR lifecycle policy:** keep only the last ~10 images (to be set in feature 011).
+  2. Build and push the backend image: `docker buildx build --platform linux/arm64 --provenance=false --sbom=false --push`. The tag is the first 12 characters of the git tree hash of `backend/`, with a `-dirty-<UTC timestamp>` suffix when `backend/` has uncommitted changes. If the tag already exists in ECR, the build is skipped. The Lambda points at the image **digest**, read with `aws ecr describe-images`.
+  3. `terraform apply -var image_digest=<digest>` (updates the Lambda to the new image)
+  4. Export the Expo web build with the `EXPO_PUBLIC_*` values from `terraform output` of the stage, upload it to the private site bucket (served through CloudFront OAC), and run the CloudFront invalidation (cache rules in section 4)
+  - Infra-only deploys and `terraform plan` pass the currently deployed digest, read from the root output `image_digest`. The api module exists only when `image_digest` is set, so a raw `terraform apply` without it removes the API.
+  - Entry points: `make deploy|deploy-infra|deploy-backend|deploy-frontend|plan|check STAGE=<stage>`. `terraform validate` and `terraform plan` run in `/spec-verify` in place of a synth step.
+  - Stages: `dev-<name>` per engineer and `prod`, region `eu-central-1` (CONVENTIONS §1). Only code from `main` is deployed to `prod`: `prod` runs only from a clean `main` equal to `origin/main`, with `CONFIRM=prod`, and prod applies are interactive (no `-auto-approve`).
+- **ECR:** tags are `IMMUTABLE`. The lifecycle policy keeps the last 10 images (`infra/modules/ecr`, feature 002).
 - **CloudWatch** (feature 010):
   - Log groups for Lambda and API Gateway access logs (with retention)
   - Alarms: Lambda `Errors`, `Throttles`, `Duration` p95; API Gateway `5xx`

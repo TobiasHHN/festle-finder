@@ -415,6 +415,11 @@ run "root_without_digest" {
     condition     = length(module.api) == 0 && output.api_url == null
     error_message = "No api resources and null api_url without image_digest."
   }
+
+  assert {
+    condition     = output.image_digest == null
+    error_message = "image_digest output must be null without image_digest."
+  }
 }
 
 run "root_with_digest" {
@@ -442,6 +447,11 @@ run "root_with_digest" {
   assert {
     condition     = length(module.api) == 1 && output.api_url != null
     error_message = "api module and api_url expected with image_digest."
+  }
+
+  assert {
+    condition     = output.image_digest == "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    error_message = "image_digest output must equal the input digest."
   }
 }
 
