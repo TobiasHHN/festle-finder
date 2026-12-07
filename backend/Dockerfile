@@ -16,4 +16,5 @@ COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt
 ENV PORT=8080
 ENV AWS_LWA_READINESS_CHECK_PATH=/health
 COPY --from=build /out/api /var/task/api
-CMD ["/var/task/api"]
+# ENTRYPOINT, not CMD: the base image entrypoint (/lambda-entrypoint.sh) would treat CMD as a handler name and look for a runtime bootstrap.
+ENTRYPOINT ["/var/task/api"]

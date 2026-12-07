@@ -48,6 +48,12 @@ Agents: `implementer` (writes code), `explorer`, `reviewer`, `scribe`. Tasks wit
   - agent: implementer
   - files: backend/Dockerfile, backend/.dockerignore, CLAUDE.md
 
+- [x] **T-9** Follow-up from the 011 smoke run (2026-12-01): Lambda failed with `Runtime.InvalidEntrypoint`. With base `public.ecr.aws/lambda/provided:al2023`, `CMD ["/var/task/api"]` is only passed as a handler name to `/lambda-entrypoint.sh`, which looks for a non-existent runtime `bootstrap`. Replace with `ENTRYPOINT ["/var/task/api"]` (Lambda Web Adapter pattern: the app is the process, the adapter extension proxies to :8080). Update the Dockerfile snippet in ARCHITECTURE §3 to match.
+  - area: backend
+  - covers: AC-9
+  - agent: implementer
+  - files: backend/Dockerfile, spec/architecture/ARCHITECTURE.md
+
 ## Final (mandatory)
 - [ ] **T-V1** Verify all ACs (run `/spec-verify 003`; every AC passes with test evidence)
   - area: test
