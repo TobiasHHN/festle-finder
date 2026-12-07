@@ -68,6 +68,20 @@ func TestMethodNotAllowed(t *testing.T) {
 	}
 }
 
+func TestPreflightOptionsReturns204(t *testing.T) {
+	h := newTestHandler()
+	for _, path := range []string{"/me", "/admin/requests", "/events/abc"} {
+		rec := do(h, http.MethodOptions, path)
+		if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 {
+			t.Fatalf("OPTIONS %s: status = %d body = %q", path, rec.Code, rec.Body)
+		}
+	}
+	assertJSONError(t, do(h, http.MethodPatch, "/health"), 405, "METHOD_NOT_ALLOWED")
+	if rec := do(h, http.MethodGet, "/health"); rec.Code != http.StatusOK {
+		t.Fatalf("GET /health status = %d", rec.Code)
+	}
+}
+
 func TestPanicReturns500(t *testing.T) {
 	h := newTestHandler(func(m *http.ServeMux) {
 		m.HandleFunc("GET /boom", func(http.ResponseWriter, *http.Request) { panic("boom") })

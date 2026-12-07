@@ -129,7 +129,20 @@ func newHandler(logger *slog.Logger, store ddb.Store, groups orgreq.GroupAdder, 
 	for _, f := range extra {
 		f(mux)
 	}
-	return chain(logger, jsonFallbacks(mux))
+	return preflightOK(chain(logger, jsonFallbacks(mux)))
+}
+
+// preflightOK answers every OPTIONS request with 204 and an empty body before
+// routing, auth or logging. API Gateway adds the CORS headers itself (it ignores
+// backend CORS headers), but browsers only accept a 2xx preflight response.
+func preflightOK(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func chain(logger *slog.Logger, h http.Handler) http.Handler {

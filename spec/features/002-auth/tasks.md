@@ -182,6 +182,12 @@ Tasks marked with disjoint files may run in parallel.
 | AC-20 | T-8, T-11 |
 | AC-21 | T-14 |
 
+- [x] **T-23** Follow-up from the deployed-stage check (2026-12-07, dev-philipp): the `OPTIONS /{proxy+}` route (T-22) forwards preflights to the Lambda, which answers `405 METHOD_NOT_ALLOWED`. API Gateway adds the CORS headers, but browsers require a 2xx preflight, so every authenticated call from the web app fails (e.g. `/account`: "Das Konto konnte nicht geladen werden"). Fix in the backend: answer every `OPTIONS` request with `204 No Content` before routing/auth (CORS headers stay with API Gateway). Unit test + verify on the stage with the T-22 curl preflight (expect 2xx + `access-control-allow-origin`).
+  - area: backend
+  - covers: AC-5
+  - agent: implementer
+  - files: backend/cmd/api/main.go, backend/cmd/api/main_test.go
+
 ## Final (mandatory)
 - [ ] **T-V1** Verify all ACs (run `/spec-verify 002`; every AC passes with test evidence)
   - area: test

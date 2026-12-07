@@ -4,9 +4,9 @@
 # authorizer; the more specific route key wins over `ANY /{proxy+}`.
 # CORS preflights carry no Authorization header. The explicit `OPTIONS /{proxy+}`
 # route (authorization NONE) guarantees preflights are never authorized by the
-# `users` JWT authorizer on the catch-all; API Gateway answers them from
-# cors_configuration. To be verified on the deployed stage in T-14 with the
-# curl preflight from T-22.
+# `users` JWT authorizer on the catch-all. The route forwards to the Lambda,
+# which answers every OPTIONS request with 204 (browsers need a 2xx preflight);
+# API Gateway adds the CORS headers from cors_configuration.
 locals {
   integration_target = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
