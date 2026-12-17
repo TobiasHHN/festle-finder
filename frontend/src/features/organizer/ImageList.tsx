@@ -9,7 +9,7 @@ import { MAX_IMAGES, moveImage, removeImage } from './images';
 export interface ImageListProps {
   keys: string[];
   previews: Record<string, string>;
-  cloudfrontDomain: string | null;
+  imageBaseUrl: string | null;
   onChange(keys: string[]): void;
   picker?: React.ReactNode;
 }
@@ -18,7 +18,7 @@ function fileName(key: string): string {
   return key.split('/').filter(Boolean).pop() ?? key;
 }
 
-export function ImageList({ keys, previews, cloudfrontDomain, onChange, picker }: ImageListProps) {
+export function ImageList({ keys, previews, imageBaseUrl, onChange, picker }: ImageListProps) {
   const full = keys.length >= MAX_IMAGES;
   return (
     <View style={styles.root} testID="image-list">
@@ -26,7 +26,7 @@ export function ImageList({ keys, previews, cloudfrontDomain, onChange, picker }
       {keys.length > 0 ? (
         <View style={styles.grid}>
           {keys.map((key, i) => {
-            const src = previews[key] ?? (cloudfrontDomain ? imageUrl(cloudfrontDomain, key) : null);
+            const src = previews[key] ?? (imageBaseUrl ? imageUrl(imageBaseUrl, key) : null);
             const pos = i + 1;
             return (
               <View key={key} style={styles.card} testID={`image-card-${i}`}>

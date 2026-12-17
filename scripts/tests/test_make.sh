@@ -11,7 +11,7 @@ mk() { "$MAKE" -s -C "$REPO_ROOT" "$@"; }
 (
   setup_stubs
   assert_exit 0 mk help
-  for t in help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe; do
+  for t in help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe local-up local-test; do
     case "$LAST_OUTPUT" in
       *"  ${t} "*) ;;
       *) fail "help does not list ${t}: ${LAST_OUTPUT}" ;;
@@ -69,6 +69,16 @@ mk() { "$MAKE" -s -C "$REPO_ROOT" "$@"; }
   stub_respond terraform "output -json ecr_repository_url" 0 '""'
   assert_exit 2 mk deploy-backend STAGE=dev-anna OWNER=bob
   assert_log_contains "-var owner=bob"
+)
+# 018: local-up and local-test dispatch to scripts/local (dry run: nothing is executed), through BASH_CMD
+(
+  setup_stubs
+  assert_exit 0 mk -n local-up
+  assert_contains "$LAST_OUTPUT" "scripts/local/up.sh"
+  assert_exit 0 mk -n local-test
+  assert_contains "$LAST_OUTPUT" "scripts/local/test.sh"
+  assert_exit 0 mk -n local-up LOCAL_PROXY_PORT=18082 LOCAL_API_PORT=18083
+  assert_eq "" "$(cat "$STUB_LOG")" "STUB_LOG empty"
 )
 # Windows: no recipe line may call a bare bash or awk (WSL bash.exe / missing awk in PowerShell)
 if grep -nE '^[[:space:]]+@?(bash|awk)([[:space:]]|$)' "$REPO_ROOT/Makefile"; then

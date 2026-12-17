@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"partyfinder/backend/internal/platform/auth"
+	"partyfinder/backend/internal/platform/config"
 	"partyfinder/backend/internal/platform/ddb"
 	"partyfinder/backend/internal/platform/logging"
 	"partyfinder/backend/internal/platform/s3post"
@@ -87,6 +88,17 @@ func TestPanicReturns500(t *testing.T) {
 		m.HandleFunc("GET /boom", func(http.ResponseWriter, *http.Request) { panic("boom") })
 	})
 	assertJSONError(t, do(h, http.MethodGet, "/boom"), 500, "INTERNAL")
+}
+
+func TestListenAddr(t *testing.T) {
+	for _, tt := range []struct{ host, port, want string }{
+		{"", "8080", ":8080"},
+		{"127.0.0.1", "8080", "127.0.0.1:8080"},
+	} {
+		if got := listenAddr(config.Config{ListenHost: tt.host, Port: tt.port}); got != tt.want {
+			t.Errorf("listenAddr(%q, %q) = %q, want %q", tt.host, tt.port, got, tt.want)
+		}
+	}
 }
 
 func TestRunConfigErrorDoesNotListen(t *testing.T) {

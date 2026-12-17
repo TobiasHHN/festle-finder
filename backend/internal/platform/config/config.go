@@ -8,8 +8,11 @@ import (
 
 // Config holds the backend runtime configuration.
 type Config struct {
-	TableName        string
-	Port             string
+	TableName string
+	Port      string
+	// ListenHost is the optional bind host (LISTEN_HOST). Local use only, e.g.
+	// 127.0.0.1; must not be set on Lambda. Empty binds all interfaces.
+	ListenHost       string
 	DynamoDBEndpoint string
 	AWSRegion        string
 	AdminPoolID      string // optional; empty when unset
@@ -22,6 +25,7 @@ func Load(getenv func(string) string) (Config, error) {
 	c := Config{
 		TableName:        strings.TrimSpace(getenv("TABLE_NAME")),
 		Port:             strings.TrimSpace(getenv("PORT")),
+		ListenHost:       strings.TrimSpace(getenv("LISTEN_HOST")),
 		DynamoDBEndpoint: strings.TrimSpace(getenv("DYNAMODB_ENDPOINT")),
 		AWSRegion:        strings.TrimSpace(getenv("AWS_REGION")),
 		AdminPoolID:      strings.TrimSpace(getenv("ADMIN_POOL_ID")),

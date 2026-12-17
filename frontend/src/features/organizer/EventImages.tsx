@@ -42,7 +42,7 @@ export function EventImages({ imageKeys, setImageKeys }: EventImagesProps) {
       <ImageList
         keys={imageKeys}
         previews={previews}
-        cloudfrontDomain={getConfig().cloudfrontDomain}
+        imageBaseUrl={getConfig().imageBaseUrl}
         onChange={onChange}
         picker={
           <ImagePicker

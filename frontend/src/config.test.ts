@@ -73,14 +73,22 @@ describe('parseConfig', () => {
     expect(parseConfig({ useMocks: 'true', apiUrl: '' }).apiUrl).toBe('');
   });
 
-  it('normalizes cloudfrontDomain to a bare host or null (spec 006 AC-11)', () => {
-    const f = (v?: string) => parseConfig({ ...cognitoRaw, apiUrl: 'https://a.example.com', cloudfrontDomain: v }).cloudfrontDomain;
-    expect(f('d1.cloudfront.net')).toBe('d1.cloudfront.net');
-    expect(f('https://d1.cloudfront.net/')).toBe('d1.cloudfront.net');
-    expect(f('  http://d1.cloudfront.net  ')).toBe('d1.cloudfront.net');
+  it('derives imageBaseUrl from cloudfrontDomain or null (spec 006 AC-11)', () => {
+    const f = (v?: string) => parseConfig({ ...cognitoRaw, apiUrl: 'https://a.example.com', cloudfrontDomain: v }).imageBaseUrl;
+    expect(f('d1.cloudfront.net')).toBe('https://d1.cloudfront.net');
+    expect(f('https://d1.cloudfront.net/')).toBe('https://d1.cloudfront.net');
+    expect(f('  http://d1.cloudfront.net  ')).toBe('https://d1.cloudfront.net');
     expect(f('   ')).toBeNull();
     expect(f(undefined)).toBeNull();
-    expect(parseConfig({ useMocks: 'true' }).cloudfrontDomain).toBeNull();
+    expect(parseConfig({ useMocks: 'true' }).imageBaseUrl).toBeNull();
+  });
+
+  it('imageBaseUrl override wins, trimmed without trailing slashes (spec 018 AC-10)', () => {
+    const f = (o?: string, cf?: string) =>
+      parseConfig({ ...cognitoRaw, apiUrl: 'https://a.example.com', imageBaseUrl: o, cloudfrontDomain: cf }).imageBaseUrl;
+    expect(f('  http://localhost:9000/img//  ', 'd1.cloudfront.net')).toBe('http://localhost:9000/img');
+    expect(f('   ', 'd1.cloudfront.net')).toBe('https://d1.cloudfront.net');
+    expect(f('http://localhost:9000')).toBe('http://localhost:9000');
   });
 });
 

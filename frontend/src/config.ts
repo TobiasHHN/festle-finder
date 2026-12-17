@@ -11,8 +11,8 @@ export type AppConfig = {
   apiUrl: string;
   useMocks: boolean;
   mapTileUrl: string;
-  // Host only (no scheme, no trailing slash); null when unset (no images shown).
-  cloudfrontDomain: string | null;
+  // Origin that serves event images (no trailing slash); null when unset (no images shown).
+  imageBaseUrl: string | null;
   cognito: { user: CognitoPoolConfig; admin: CognitoPoolConfig };
 };
 
@@ -23,6 +23,7 @@ export function parseConfig(raw: {
   useMocks?: string;
   mapTileUrl?: string;
   cloudfrontDomain?: string;
+  imageBaseUrl?: string;
   cognitoUserDomain?: string;
   cognitoUserClientId?: string;
   cognitoAdminDomain?: string;
@@ -60,11 +61,13 @@ export function parseConfig(raw: {
     .trim()
     .replace(/^https?:\/\//i, '')
     .replace(/\/+$/, '');
+  const override = (raw.imageBaseUrl ?? '').trim().replace(/\/+$/, '');
+  const imageBaseUrl = override !== '' ? override : cfHost === '' ? null : `https://${cfHost}`;
   return {
     apiUrl,
     useMocks,
     mapTileUrl: tile === '' ? DEFAULT_MAP_TILE_URL : tile,
-    cloudfrontDomain: cfHost === '' ? null : cfHost,
+    imageBaseUrl,
     cognito,
   };
 }
@@ -78,6 +81,7 @@ export function getConfig(): AppConfig {
       useMocks: process.env.EXPO_PUBLIC_USE_MOCKS,
       mapTileUrl: process.env.EXPO_PUBLIC_MAP_TILE_URL,
       cloudfrontDomain: process.env.EXPO_PUBLIC_CLOUDFRONT_DOMAIN,
+      imageBaseUrl: process.env.EXPO_PUBLIC_IMAGE_BASE_URL,
       cognitoUserDomain: process.env.EXPO_PUBLIC_COGNITO_USER_DOMAIN,
       cognitoUserClientId: process.env.EXPO_PUBLIC_COGNITO_USER_CLIENT_ID,
       cognitoAdminDomain: process.env.EXPO_PUBLIC_COGNITO_ADMIN_DOMAIN,

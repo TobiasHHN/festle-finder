@@ -88,7 +88,7 @@ function Details({
   event: EventDetails;
   renderActions?: (event: EventDetails) => ReactNode;
 }) {
-  const urls = imageUrls(getConfig().cloudfrontDomain, event.imageKeys);
+  const urls = imageUrls(getConfig().imageBaseUrl, event.imageKeys);
   const label = (i: number) => `Bild ${i + 1} von ${urls.length} – ${event.title}`;
   const start = formatLocalDateTime(event.startsAt);
   const when = event.endsAt ? `${start} – ${formatLocalDateTime(event.endsAt)}` : start;

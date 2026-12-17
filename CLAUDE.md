@@ -151,8 +151,10 @@ cd backend && gofmt -l . && go vet ./... && go test ./...   # quality gate (gofm
 cd backend && TABLE_NAME=<table> go run ./cmd/api            # local server on :8080; TABLE_NAME required
 #   DYNAMODB_ENDPOINT=http://localhost:8000 (optional) points the client at DynamoDB Local instead of AWS
 #   IMAGE_BUCKET=<bucket> (optional) enables POST /uploads and S3 image cleanup; without it POST /uploads returns 500
+#   LISTEN_HOST=<address> (optional, local only, never on Lambda) listen address of the API; empty = all interfaces
 docker build --platform linux/arm64 -t partyfinder-api backend/
 # frontend (Expo SDK 58, feature 014). Config only via EXPO_PUBLIC_* (see frontend/.env.example)
+#   EXPO_PUBLIC_IMAGE_BASE_URL=<url> (optional, local only, feature 018) replaces https://<EXPO_PUBLIC_CLOUDFRONT_DOMAIN> for images
 cd frontend && npm ci && npm run typecheck && npm test        # quality gate
 cd frontend && EXPO_PUBLIC_USE_MOCKS=true npx expo start --web # dev against mock data (no backend needed)
 cd frontend && EXPO_PUBLIC_API_URL=<api-url> npx expo export --platform web   # static build -> dist/ (uploaded by 011)
@@ -189,4 +191,13 @@ make emulator-down                            # bash scripts/emulator/down.sh: r
 #   pinned version 1.0.1289 (scripts/emulator/Dockerfile), on purpose (wins over the aws-emulator skill's "never pin" advice): upgrade deliberately, then rerun test and probe
 #   known limits of 1.0.1289 (seen with probe.sh): container-image Lambdas are created but not invoked; docker push to the emulated ECR fails; full Terraform root stops at the S3 buckets
 #   complements tests on real AWS, does not replace them: dev-stage smoke tests are still required before a feature counts as verified
+# local app on the AWS Emulator, no AWS account (feature 018, spec/features/018-local-app-on-emulator/spec.md)
+make local-up                                 # bash scripts/local/up.sh: emulator, API, proxy, Expo web, sample data
+#   prints the app URL http://localhost:8081 and the test logins; runs until Ctrl+C, which stops what it started
+#   about 4 minutes for a fresh start, not much less with a running emulator; logs in .emulator/app-<port>/
+make local-test                               # bash scripts/local/test.sh: e2e checks, needs a running local-up
+#   prerequisites: those of 017 plus Node and `npm ci` in frontend/; ports 8081 (fixed), LOCAL_PROXY_PORT 8082, LOCAL_API_PORT 8083, all on 127.0.0.1
+#   differences from AWS: API runs outside Lambda and is called by the proxy, not by API Gateway; no CloudFront; no admin MFA; other token issuer
+#   the proxy converts the group format and answers /logout and the CORS preflight on /admin/* itself
+#   not a replacement for a dev stage: dev-stage smoke tests are still required
 ```

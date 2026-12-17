@@ -129,6 +129,7 @@ IMAGE_BUCKET="$(printf '%s\n' '"${local.name_prefix}-images"' \
 USER_POOL_ID="$(tfout user_pool_id)"
 ADMIN_POOL_ID="$(tfout admin_pool_id)"
 USER_POOL_CLIENT_ID="$(tfout user_pool_client_id)"
+ADMIN_POOL_CLIENT_ID="$(tfout admin_pool_client_id)"
 
 # The bucket is created by CLI: the Terraform provider cannot reach S3 Control on the emulator.
 if aws s3api head-bucket --bucket "$IMAGE_BUCKET" > /dev/null 2>&1; then
@@ -152,6 +153,7 @@ IMAGE_BUCKET=${IMAGE_BUCKET}
 USER_POOL_ID=${USER_POOL_ID}
 ADMIN_POOL_ID=${ADMIN_POOL_ID}
 USER_POOL_CLIENT_ID=${USER_POOL_CLIENT_ID}
+ADMIN_POOL_CLIENT_ID=${ADMIN_POOL_CLIENT_ID}
 ENVEOF
 
 version="$(docker exec "$EMU_CONTAINER" aws-emulator --version 2> /dev/null | tr -d '\r' | head -n 1 || true)"

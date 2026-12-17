@@ -17,6 +17,7 @@ new_case() { # [account]: fresh stubs and a fresh .emulator directory with the s
   stub_respond terraform "table_name" 0 "partyfinder-dev-emulator-table"
   stub_respond terraform "admin_pool_id" 0 "eu-central-1_admin"
   stub_respond terraform "user_pool_client_id" 0 "clientid123"
+  stub_respond terraform "admin_pool_client_id" 0 "adminclient456"
   stub_respond terraform "user_pool_id" 0 "eu-central-1_users"
   stub_respond docker "exec partyfinder-emulator aws-emulator" 0 "Version: 1.0.1289"
 }
@@ -77,7 +78,8 @@ new_case() { # [account]: fresh stubs and a fresh .emulator directory with the s
   content="$(cat "$env_file")"
   for k in EMULATOR_PORT=19297 AWS_ENDPOINT_URL=https://127.0.0.1:19297 AWS_REGION=eu-central-1 \
     TABLE_NAME=partyfinder-dev-emulator-table IMAGE_BUCKET=partyfinder-dev-emulator-images \
-    USER_POOL_ID=eu-central-1_users ADMIN_POOL_ID=eu-central-1_admin USER_POOL_CLIENT_ID=clientid123; do
+    USER_POOL_ID=eu-central-1_users ADMIN_POOL_ID=eu-central-1_admin USER_POOL_CLIENT_ID=clientid123 \
+    ADMIN_POOL_CLIENT_ID=adminclient456; do
     assert_contains "$content" "$k"
   done
   assert_contains "$content" "AWS_CA_BUNDLE="

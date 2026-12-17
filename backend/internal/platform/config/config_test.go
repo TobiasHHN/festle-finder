@@ -26,6 +26,8 @@ func TestLoad(t *testing.T) {
 			Config{TableName: "t", Port: "8080", ImageBucket: "img-bucket"}, false},
 		{"image bucket unset", map[string]string{"TABLE_NAME": "t"}, Config{TableName: "t", Port: "8080"}, false},
 		{"image bucket whitespace", map[string]string{"TABLE_NAME": "t", "IMAGE_BUCKET": " \t"}, Config{TableName: "t", Port: "8080"}, false},
+		{"listen host unset", map[string]string{"TABLE_NAME": "t"}, Config{TableName: "t", Port: "8080", ListenHost: ""}, false},
+		{"listen host loopback", map[string]string{"TABLE_NAME": "t", "LISTEN_HOST": " 127.0.0.1 "}, Config{TableName: "t", Port: "8080", ListenHost: "127.0.0.1"}, false},
 		{"both pools set", map[string]string{"TABLE_NAME": "t", "USER_POOL_ID": "u", "ADMIN_POOL_ID": "a"},
 			Config{TableName: "t", Port: "8080", UserPoolID: "u", AdminPoolID: "a"}, false},
 	}

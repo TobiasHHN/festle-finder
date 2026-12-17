@@ -105,3 +105,4 @@ Access patterns:
 | 2026-11-27 | Feature 004: organizer delete is a hard delete (admin delete stays soft); `ddb.Store.DeleteItem` takes a condition |
 | 2026-11-27 | Feature 008: route `GET /me/organizer-request` (AP-5); ADR-005 accepted |
 | 2026-11-27 | Feature 005: GET /events type list, distanceKm, no organizerId/status in public responses; AP-1 upper bound <to>~ and keyset cursor (ADR-004 amended) |
+| 2026-12-17 | Feature 018 (local only): optional backend variable `LISTEN_HOST` and optional frontend variable `EXPO_PUBLIC_IMAGE_BASE_URL`; both unset in production, which behaves as before |

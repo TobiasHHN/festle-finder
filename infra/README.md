@@ -16,6 +16,8 @@ Terraform for Party Radar on AWS. Tool choice: ADR-001. Scope: `spec/features/00
 | `modules/monitoring/` | SNS alerts topic, optional e-mail subscription, 4 CloudWatch alarms (Lambda errors, throttles, duration p95, API 5xx). Created only when alarms are enabled **and** the API is deployed (`image_digest` set). Source: `spec/features/010-observability/spec.md`. | Stage |
 | `tests/`, `bootstrap/tests/` | Offline `terraform test` suites, mocked AWS provider. | - |
 
+`emulator-app/` (feature 018) is the local root for the AWS Emulator. `scripts/local/app-infra.sh` assembles it under `.emulator/` together with a copy of `modules/api`. It is not a valid root on its own and is never deployed.
+
 ## Prerequisites
 
 - Terraform >= 1.10

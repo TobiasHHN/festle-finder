@@ -32,7 +32,7 @@ jest.mock('../src/features/organizer/DateTimeField', () => {
     ),
   };
 });
-jest.mock('../src/config', () => ({ getConfig: () => ({ cloudfrontDomain: 'cdn.example.com' }) }));
+jest.mock('../src/config', () => ({ getConfig: () => ({ imageBaseUrl: 'https://cdn.example.com' }) }));
 const mockUpload = jest.fn();
 jest.mock('../src/features/organizer/useImageUpload', () => {
   const { useState } = require('react');

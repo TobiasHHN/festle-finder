@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -40,6 +41,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
+}
+
+// listenAddr returns the server address. LISTEN_HOST is for local use only
+// (e.g. 127.0.0.1) and must not be set on Lambda; by default the address is
+// ":<port>", so the server binds all interfaces.
+func listenAddr(cfg config.Config) string {
+	return net.JoinHostPort(cfg.ListenHost, cfg.Port)
 }
 
 // run loads config, builds dependencies and serves until ctx is cancelled.
@@ -82,7 +90,7 @@ func run(ctx context.Context, getenv func(string) string, stdout io.Writer) erro
 	images := s3img.NewClientFromConfig(awsCfg, cfg.ImageBucket)
 
 	srv := &http.Server{
-		Addr:              ":" + cfg.Port,
+		Addr:              listenAddr(cfg),
 		Handler:           newHandler(logger, store, groups, cfg.UserPoolID, cfg.AdminPoolID, presigner, images),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

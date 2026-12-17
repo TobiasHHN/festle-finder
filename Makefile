@@ -2,7 +2,7 @@
 # GNU Make 3.81 compatible. STAGE is not validated here: the scripts do that (validate_stage).
 # Command-line variables (make deploy STAGE=prod CONFIRM=prod) are exported explicitly so the
 # scripts see them; plain environment variables (CONFIRM=prod make deploy ...) work as well.
-.PHONY: help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe
+.PHONY: help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe local-up local-test
 
 export OWNER ALERT_EMAIL ENABLE_ALARMS SKIP_CHECKS CONFIRM STAGE
 
@@ -69,3 +69,12 @@ emulator-test: ## Run the Go integration tests against the running emulator
 
 emulator-probe: ## Check which AWS services of our architecture the emulator supports
 	@$(BASH_CMD) scripts/emulator/probe.sh
+
+# Local app on the emulator (feature 018). LOCAL_PROXY_PORT (8082) and LOCAL_API_PORT (8083) are exported as well.
+export LOCAL_PROXY_PORT LOCAL_API_PORT
+
+local-up: ## Start emulator, API, proxy and Expo web with test logins; Ctrl+C stops
+	@$(BASH_CMD) scripts/local/up.sh
+
+local-test: ## Run the end-to-end checks against the running local app
+	@$(BASH_CMD) scripts/local/test.sh

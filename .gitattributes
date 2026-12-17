@@ -4,3 +4,4 @@ scripts/tests/stubs/* text eol=lf
 Makefile text eol=lf
 Dockerfile text eol=lf
 *.go text eol=lf
+scripts/local/** text eol=lf

@@ -22,3 +22,8 @@ output "user_pool_client_id" {
   description = "App client ID of the user pool web client."
   value       = module.auth.user_pool_client_id
 }
+
+output "admin_pool_client_id" {
+  description = "App client ID of the admin pool web client (feature 018)."
+  value       = module.auth.admin_pool_client_id
+}
