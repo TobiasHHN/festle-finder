@@ -18,6 +18,13 @@ else
 fi
 printf '%s\n' "$line" >> "$STUB_LOG"
 
+# AWS_* values the stubbed tool sees go to $STUB_DIR/env.log (not STUB_LOG), for isolation tests.
+case "$cmd" in
+  aws | terraform | go | curl)
+    env | grep '^AWS_' | LC_ALL=C sort | sed "s/^/${cmd}: /" >> "${STUB_DIR}/env.log" || true
+    ;;
+esac
+
 if [ "$cmd" = "npx" ]; then
   env | grep '^EXPO_PUBLIC_' | LC_ALL=C sort | while IFS= read -r e; do
     printf 'ENV %s\n' "$e" >> "$STUB_LOG"

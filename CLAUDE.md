@@ -176,4 +176,17 @@ make test-scripts                             # offline tests of the deploy scri
 # infra tests (offline, mocked provider, no credentials)
 cd infra && terraform init -backend=false && terraform test
 cd infra/bootstrap && terraform init -backend=false && terraform test
+# local AWS Emulator, no AWS account (feature 017, spec/features/017-aws-emulator-tests/spec.md)
+make emulator-up                              # bash scripts/emulator/up.sh: start container, create table, pools, group, bucket
+make emulator-test                            # bash scripts/emulator/test.sh: Go tests -tags emulator, needs running emulator
+make emulator-probe                           # bash scripts/emulator/probe.sh: service check table, needs running emulator
+make emulator-down                            # bash scripts/emulator/down.sh: remove container and .emulator/
+#   test.sh passes extra args to go test, e.g. bash scripts/emulator/test.sh -run TestEvents -v; probe.sh <filter> runs matching probes (e.g. compute), a full run takes about 7 min
+#   prerequisites: Docker running, docker/aws/terraform/go/curl on PATH (emu_preflight in scripts/emulator/lib.sh); no AWS account, credentials, make or jq. First start builds a ~2.5 GB image
+#   EMULATOR_PORT (default 9297) and the next 20 ports, bound to 127.0.0.1 only
+#   State is in memory: everything is gone after emulator-down
+#   Go tests carry build tag `emulator`: go test ./... and make check do not run them
+#   pinned version 1.0.1289 (scripts/emulator/Dockerfile), on purpose (wins over the aws-emulator skill's "never pin" advice): upgrade deliberately, then rerun test and probe
+#   known limits of 1.0.1289 (seen with probe.sh): container-image Lambdas are created but not invoked; docker push to the emulated ECR fails; full Terraform root stops at the S3 buckets
+#   complements tests on real AWS, does not replace them: dev-stage smoke tests are still required before a feature counts as verified
 ```

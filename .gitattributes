@@ -1,0 +1,6 @@
+# Shell scripts, stubs, Makefile and Dockerfiles must keep LF, also on Windows checkouts.
+*.sh text eol=lf
+scripts/tests/stubs/* text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+*.go text eol=lf

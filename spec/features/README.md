@@ -29,5 +29,6 @@ Implementation may only start once the spec is `approved`. Keep this table in sy
 | 014 | expo-skeleton: web-first Expo app, env config, API client, web build | Philipp Storz | done | spec/features/014-expo-skeleton/ |
 | 015 | admin-and-organizer-screens: profile (016 UI), organizer request + event management with images, admin approval + moderation | Tobias Kuder | in-progress | spec/features/015-admin-and-organizer-screens/ |
 | 016 | user-profiles: create (idempotent) and read own profile with first/last name | TBD | in-progress | spec/features/016-user-profiles/ |
+| 017 | aws-emulator-tests: run the backend against AWS Emulator, check which services work | Tobias Kuder | in-progress | spec/features/017-aws-emulator-tests/ |
 
 Build order and parallel streams: see `spec/ROADMAP.md`. Shared API/data conventions: `spec/CONVENTIONS.md`.

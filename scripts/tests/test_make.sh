@@ -11,7 +11,7 @@ mk() { "$MAKE" -s -C "$REPO_ROOT" "$@"; }
 (
   setup_stubs
   assert_exit 0 mk help
-  for t in help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts; do
+  for t in help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe; do
     case "$LAST_OUTPUT" in
       *"  ${t} "*) ;;
       *) fail "help does not list ${t}: ${LAST_OUTPUT}" ;;
@@ -70,4 +70,12 @@ mk() { "$MAKE" -s -C "$REPO_ROOT" "$@"; }
   assert_exit 2 mk deploy-backend STAGE=dev-anna OWNER=bob
   assert_log_contains "-var owner=bob"
 )
+# Windows: no recipe line may call a bare bash or awk (WSL bash.exe / missing awk in PowerShell)
+if grep -nE '^[[:space:]]+@?(bash|awk)([[:space:]]|$)' "$REPO_ROOT/Makefile"; then
+  fail "Makefile recipe calls bare bash/awk, use \$(BASH_CMD)"
+fi
+# no redirect to NUL (creates a real file when $(shell) runs through sh)
+if grep -nE '[0-9&]?>+[[:space:]]*NUL' "$REPO_ROOT/Makefile"; then
+  fail "Makefile redirects to NUL"
+fi
 echo "ok"
