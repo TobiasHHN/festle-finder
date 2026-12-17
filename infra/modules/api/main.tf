@@ -152,6 +152,7 @@ resource "aws_apigatewayv2_stage" "default" {
     aws_apigatewayv2_route.me,
     aws_apigatewayv2_route.proxy,
     aws_apigatewayv2_route.options,
+    aws_apigatewayv2_route.admin_options,
     aws_apigatewayv2_route.admin_me,
     aws_apigatewayv2_route.admin_proxy,
   ]

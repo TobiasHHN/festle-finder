@@ -188,6 +188,17 @@ Tasks marked with disjoint files may run in parallel.
   - agent: implementer
   - files: backend/cmd/api/main.go, backend/cmd/api/main_test.go
 
+- [x] **T-24** Bug found with feature 018 (2026-12-17): after a page reload the app shows "Sitzung abgelaufen" although the refresh token is still in `sessionStorage`. `AuthProvider` sets the token providers in a `useEffect`; React runs the effects of child components first, so their first API calls go out without a token. Set the providers before any child effect runs, keep cleanup and mock mode. Test first: a child that calls the API in its first effect with only a stored refresh token sends a refreshed token (user and admin pool).
+  - area: frontend
+  - covers: AC-16, AC-18
+  - agent: implementer
+  - files: frontend/src/features/auth/AuthProvider.tsx, frontend/src/features/auth/__tests__/AuthProvider.test.tsx
+- [x] **T-25** CORS preflight on `/admin/*`: `ANY /admin/{proxy+}` (JWT) and `OPTIONS /{proxy+}` (no auth) both match `OPTIONS /admin/...`. The AWS docs do not say which one wins, and the emulator answers 401, which would block all admin screens in the browser. Add `OPTIONS /admin/{proxy+}` with `authorization_type = "NONE"`, so that the match is unambiguous, add it to the stage `depends_on` and to the route test. Remove the workaround for this case from the local proxy (feature 018), so that the local app shows such a problem again. Verify on the next deployed stage: `curl -i -X OPTIONS <api_url>/admin/me -H "Origin: https://<cloudfront>" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization"` gives 2xx with `access-control-allow-origin`.
+  - area: infra
+  - covers: AC-5, AC-12
+  - agent: implementer
+  - files: infra/modules/api/routes.tf, infra/modules/api/main.tf (stage `depends_on` only), infra/tests/api.tftest.hcl, scripts/local/proxy.mjs, scripts/local/test/proxy-api.test.mjs, scripts/local/e2e/02-tokens.test.mjs
+
 ## Final (mandatory)
 - [ ] **T-V1** Verify all ACs (run `/spec-verify 002`; every AC passes with test evidence)
   - area: test

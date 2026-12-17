@@ -8,7 +8,7 @@ import {
   View,
   type TextStyle,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { LinkPressable } from '../../ui/LinkPressable';
 import { Button } from '../../ui/Button';
 import { Loading } from '../../ui/Loading';
 import { getConfig } from '../../config';
@@ -38,18 +38,16 @@ type PressState = { pressed: boolean; hovered?: boolean; focused?: boolean };
 
 function BackLink() {
   return (
-    <Link href="/" asChild>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel="Zurück zur Übersicht"
-        style={(s: PressState) => [styles.back, interactiveStyle(s)]}
-      >
-        <Text style={styles.backText} aria-hidden importantForAccessibility="no">
-          ←
-        </Text>
-        <Text style={styles.backText}>Zurück zur Übersicht</Text>
-      </Pressable>
-    </Link>
+    <LinkPressable
+      href="/"
+      accessibilityLabel="Zurück zur Übersicht"
+      style={(s: PressState) => [styles.back, interactiveStyle(s)]}
+    >
+      <Text style={styles.backText} aria-hidden importantForAccessibility="no">
+        ←
+      </Text>
+      <Text style={styles.backText}>Zurück zur Übersicht</Text>
+    </LinkPressable>
   );
 }
 

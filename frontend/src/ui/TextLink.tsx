@@ -1,9 +1,10 @@
 import { Link } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { MIN_TOUCH_TARGET, colors, typography } from '../features/map/theme';
 import { focusVisibleRing } from './focusVisible';
+import { LinkPressable } from './LinkPressable';
 
 export type LinkHref = React.ComponentProps<typeof Link>['href'];
 
@@ -17,16 +18,14 @@ export interface TextLinkProps {
 /** Accent, underlined navigation link (real <a href> on web). */
 export function TextLink({ href, children, accessibilityLabel, testID }: TextLinkProps) {
   return (
-    <Link href={href} asChild>
-      <Pressable
-        role="link"
-        accessibilityLabel={accessibilityLabel}
-        testID={testID}
-        style={(s: { pressed: boolean; hovered?: boolean; focused?: boolean }) => [styles.box, focusVisibleRing(!!s.focused)]}
-      >
-        {(s: { pressed: boolean; hovered?: boolean }) => <Text style={[styles.text, s.hovered && styles.hover]}>{children}</Text>}
-      </Pressable>
-    </Link>
+    <LinkPressable
+      href={href}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      style={(s: { pressed: boolean; hovered?: boolean; focused?: boolean }) => [styles.box, focusVisibleRing(!!s.focused)]}
+    >
+      {(s: { pressed: boolean; hovered?: boolean }) => <Text style={[styles.text, s.hovered && styles.hover]}>{children}</Text>}
+    </LinkPressable>
   );
 }
 

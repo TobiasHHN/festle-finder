@@ -198,6 +198,6 @@ make local-up                                 # bash scripts/local/up.sh: emulat
 make local-test                               # bash scripts/local/test.sh: e2e checks, needs a running local-up
 #   prerequisites: those of 017 plus Node and `npm ci` in frontend/; ports 8081 (fixed), LOCAL_PROXY_PORT 8082, LOCAL_API_PORT 8083, all on 127.0.0.1
 #   differences from AWS: API runs outside Lambda and is called by the proxy, not by API Gateway; no CloudFront; no admin MFA; other token issuer
-#   the proxy converts the group format and answers /logout and the CORS preflight on /admin/* itself
+#   the proxy converts the group format and answers /logout itself
 #   not a replacement for a dev stage: dev-stage smoke tests are still required
 ```

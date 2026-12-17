@@ -300,11 +300,9 @@ async function handleApi(config, req, res, track) {
   }
   if (req.method === 'OPTIONS') {
     // Preflight is answered by the gateway alone; never call the API.
-    // The emulated gateway answers a preflight on a route with an authorizer with 401 (not verified on real AWS, see plan R-9), but
-    // still sends the CORS headers. A browser needs a 2xx, so a preflight the gateway allowed becomes 204.
-    const allowed = req.headers['access-control-request-method'] !== undefined
-      && gw.headers['access-control-allow-origin'] !== undefined && gw.headers['access-control-allow-methods'] !== undefined;
-    if (gw.headers[MARKER_HEADER] !== undefined || allowed) gw = { ...gw, status: 204, body: Buffer.alloc(0) };
+    // The route map has explicit unauthenticated OPTIONS routes (feature 002 T-25), so the gateway's own
+    // answer is passed on; only the marker answer (the Lambda route) becomes 204.
+    if (gw.headers[MARKER_HEADER] !== undefined) gw = { ...gw, status: 204, body: Buffer.alloc(0) };
     sendGatewayAnswer(req, res, gw);
     return { status: gw.status };
   }

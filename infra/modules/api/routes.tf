@@ -7,6 +7,9 @@
 # `users` JWT authorizer on the catch-all. The route forwards to the Lambda,
 # which answers every OPTIONS request with 204 (browsers need a 2xx preflight);
 # API Gateway adds the CORS headers from cors_configuration.
+# `OPTIONS /admin/{proxy+}` (authorization NONE) does the same for /admin/*: the AWS docs list
+# `ANY /admin/{proxy+}` and `OPTIONS /{proxy+}` in the same priority tier without a tie-break, so
+# the explicit route makes the match for admin preflights unambiguous (feature 002 T-25).
 locals {
   integration_target = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
@@ -58,6 +61,13 @@ resource "aws_apigatewayv2_route" "options" {
 }
 
 # --- admin pool ---
+resource "aws_apigatewayv2_route" "admin_options" {
+  api_id             = aws_apigatewayv2_api.api.id
+  route_key          = "OPTIONS /admin/{proxy+}"
+  target             = local.integration_target
+  authorization_type = "NONE"
+}
+
 resource "aws_apigatewayv2_route" "admin_me" {
   api_id             = aws_apigatewayv2_api.api.id
   route_key          = "GET /admin/me"

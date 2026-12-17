@@ -133,7 +133,7 @@ No AWS principals or policies change.
 | R-6 | The module gets a change that the override or emulator cannot handle | low | medium | Start aborts with the Terraform error; the AC-3 test names the difference |
 | R-7 | Start takes long (the emulator alone took about 100 s) | high | low | Keep the emulator running between starts; documented |
 | R-8 | Group format on real AWS differs from `[creator]` | low | high | Not solved here; check on the next deploy (spec, open questions) |
-| R-9 | The emulated gateway answers CORS preflights on `/admin/*` with 401, because it prefers `ANY /admin/{proxy+}` (with authorizer) to `OPTIONS /{proxy+}`. The proxy turns them into 204. If real AWS does the same, the admin screens fail there and the local app hides it | medium | high | Check with one `OPTIONS /admin/me` on the next deployed `dev` stage; if it fails, fix the route map in feature 002 |
+| R-9 | The emulated gateway answers CORS preflights on `/admin/*` with 401, because it prefers `ANY /admin/{proxy+}` (with authorizer) to `OPTIONS /{proxy+}`. The proxy turned them into 204. Update: the route map now has the explicit route `OPTIONS /admin/{proxy+}` without authorizer (feature 002 T-25), and the proxy workaround is removed, so the local app shows such a problem again. Check on a real deployed `dev` stage (one `OPTIONS /admin/me`) is still open | medium | high | Check with one `OPTIONS /admin/me` on the next deployed `dev` stage; if it fails, fix the route map in feature 002 |
 
 Map tiles come from OpenStreetMap, so the map background needs internet access.
 

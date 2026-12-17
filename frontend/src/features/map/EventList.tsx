@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { LinkPressable } from '../../ui/LinkPressable';
 import type { PublicEvent } from '../../api/types';
 import { formatDistance, formatLocalDateTime } from './dateRange';
 import { eventTypeLabel } from './eventTypes';
@@ -32,31 +32,29 @@ function EventRow({ item }: { item: PublicEvent }) {
   const distance = formatDistance(item.distanceKm);
   const city = item.address.city;
   return (
-    <Link href={`/events/${item.id}`} asChild>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={`${item.title}, ${date}, ${city}, ${distance}`}
-        style={(s: PressState) => [styles.row, interactiveStyle(s)]}
-      >
-        <View style={[styles.badge, { backgroundColor: eventTypeColor(item.type) }]}>
-          <Text style={styles.badgeText}>{eventTypeLabel(item.type)}</Text>
-        </View>
-        <View style={styles.rowText}>
-          <Text style={styles.title} numberOfLines={2}>
-            {item.title}
+    <LinkPressable
+      href={`/events/${item.id}`}
+      accessibilityLabel={`${item.title}, ${date}, ${city}, ${distance}`}
+      style={(s: PressState) => [styles.row, interactiveStyle(s)]}
+    >
+      <View style={[styles.badge, { backgroundColor: eventTypeColor(item.type) }]}>
+        <Text style={styles.badgeText}>{eventTypeLabel(item.type)}</Text>
+      </View>
+      <View style={styles.rowText}>
+        <Text style={styles.title} numberOfLines={2}>
+          {item.title}
+        </Text>
+        <Text style={styles.meta}>
+          <Text style={styles.tabular}>{date}</Text>
+        </Text>
+        <View style={styles.cityLine}>
+          <Text style={[styles.meta, styles.city]} numberOfLines={1}>
+            {city}
           </Text>
-          <Text style={styles.meta}>
-            <Text style={styles.tabular}>{date}</Text>
-          </Text>
-          <View style={styles.cityLine}>
-            <Text style={[styles.meta, styles.city]} numberOfLines={1}>
-              {city}
-            </Text>
-            <Text style={[styles.meta, styles.tabular]}>{distance}</Text>
-          </View>
+          <Text style={[styles.meta, styles.tabular]}>{distance}</Text>
         </View>
-      </Pressable>
-    </Link>
+      </View>
+    </LinkPressable>
   );
 }
 

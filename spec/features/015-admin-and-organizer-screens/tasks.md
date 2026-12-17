@@ -156,6 +156,12 @@ All paths are relative to `frontend/`. Quality gate after every implementer task
   - agent: human (reviewer records the result)
   - files: none
 
+- [x] **T-23** Bug found with feature 018 (2026-12-17): links lose their style on web, e.g. "Neue Veranstaltung" is white text without a background. Expo Router's `<Link asChild>` merges `style` as an object, so a style function on the child is dropped. Affected: `LinkButton`, `TextLink`, the rows of the event list and the back link of the details screen. Use one shared pressable link that keeps hover, pressed and focus styles. Test: the rendered link has the background and the touch target size of a button.
+  - area: frontend
+  - covers: -
+  - agent: implementer
+  - files: frontend/src/ui/LinkPressable.tsx (new), LinkButton.tsx, TextLink.tsx, frontend/src/ui/__tests__/*, frontend/src/features/map/EventList.tsx, frontend/src/features/details/EventDetailsScreen.tsx
+
 ## Final (mandatory)
 - [ ] **T-V1** Verify all ACs (run `/spec-verify 015`; every AC passes with test evidence)
   - area: test

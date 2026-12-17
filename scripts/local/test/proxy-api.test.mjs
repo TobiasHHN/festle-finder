@@ -201,7 +201,7 @@ test('OPTIONS is answered by the gateway alone', async () => {
   assert.equal(apiCalls.length, 0);
 });
 
-test('a preflight the gateway allowed but answered with 401 (authorizer route) becomes 204; a foreign origin stays 401', async () => {
+test('a preflight the gateway answered with 401 is passed on unchanged (no workaround, feature 002 T-25)', async () => {
   gwHandler = (req, res) => {
     const h = req.headers.origin === 'http://localhost:8081' ? { 'access-control-allow-origin': 'http://localhost:8081', 'access-control-allow-methods': 'GET', 'access-control-allow-headers': 'Authorization' } : {};
     res.writeHead(401, { 'content-type': 'application/json', ...h });
@@ -209,9 +209,9 @@ test('a preflight the gateway allowed but answered with 401 (authorizer route) b
   };
   const pre = { 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization' };
   const ok = await call({ method: 'OPTIONS', path: '/admin/me', headers: { origin: 'http://localhost:8081', ...pre } });
-  assert.equal(ok.status, 204);
-  assert.equal(ok.body, '');
+  assert.equal(ok.status, 401);
   assert.equal(ok.headers['access-control-allow-headers'], 'Authorization');
+  assert.equal(JSON.parse(ok.body).message, 'Unauthorized');
   const foreign = await call({ method: 'OPTIONS', path: '/admin/me', headers: { origin: 'http://evil.example', ...pre } });
   assert.equal(foreign.status, 401);
   assert.equal(foreign.headers['access-control-allow-origin'], undefined);

@@ -226,6 +226,14 @@ run "api_dev" {
   }
   assert {
     condition = (
+      aws_apigatewayv2_route.admin_options.route_key == "OPTIONS /admin/{proxy+}" &&
+      aws_apigatewayv2_route.admin_options.authorization_type == "NONE" &&
+      aws_apigatewayv2_route.admin_options.authorizer_id == null
+    )
+    error_message = "Admin OPTIONS preflight route must be unauthenticated (no authorizer)."
+  }
+  assert {
+    condition = (
       aws_apigatewayv2_route.admin_me.route_key == "GET /admin/me" &&
       aws_apigatewayv2_route.admin_me.authorization_type == "JWT" &&
       aws_apigatewayv2_route.admin_me.authorizer_id == aws_apigatewayv2_authorizer.admins.id &&

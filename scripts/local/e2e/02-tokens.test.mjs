@@ -152,6 +152,21 @@ test('AC-6 preflight from the app origin succeeds on /me, POST /events and /admi
   }
 });
 
+// feature 002 T-25: the explicit `OPTIONS /admin/{proxy+}` route must answer admin preflights with 2xx.
+test('AC-6 preflight from the app origin succeeds on all admin routes; GET /admin/me without token stays 401', async () => {
+  for (const [method, path] of [['GET', '/admin/me'], ['GET', '/admin/organizer-requests'], ['DELETE', '/admin/events/none']]) {
+    const res = await preflight(path, method, env.appOrigin);
+    assert.ok(res.status >= 200 && res.status < 300, `preflight ${method} ${path}: status ${res.status}`);
+    assert.equal(res.headers['access-control-allow-origin'], env.appOrigin, `preflight ${method} ${path}: allow-origin`);
+    const methods = String(res.headers['access-control-allow-methods'] ?? '').toUpperCase();
+    assert.ok(methods.includes(method) || methods.includes('*'), `preflight ${method} ${path}: allow-methods "${methods}"`);
+    const hdrs = String(res.headers['access-control-allow-headers'] ?? '').toLowerCase();
+    assert.ok(hdrs.includes('authorization') || hdrs.includes('*'), `preflight ${method} ${path}: allow-headers "${hdrs}"`);
+  }
+  const bare = await request(env, 'GET', '/admin/me');
+  assertGateway401(bare, 'GET /admin/me without token');
+});
+
 test('AC-6 the actual requests carry the CORS header for the app origin', async () => {
   const pub = await request(env, 'GET', '/health');
   assert.equal(pub.headers['access-control-allow-origin'], env.appOrigin);

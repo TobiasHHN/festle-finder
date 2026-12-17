@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react';
 
 import { setAdminTokenProvider, setTokenProvider } from '../../api/client';
 import { getConfig } from '../../config';
@@ -38,7 +38,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [, setTick] = useState(0);
   const bump = useCallback(() => setTick((n) => n + 1), []);
 
-  useEffect(() => {
+  // Layout effect: runs before any child's passive effect, so the token providers are set
+  // before children issue their first API call (e.g. after a reload with a stored refresh token).
+  // React 19 does not warn for useLayoutEffect during server/static rendering.
+  useLayoutEffect(() => {
     if (mocks) {
       setTokenProvider(() => 'mock-token');
       setAdminTokenProvider(() => 'mock-token');
