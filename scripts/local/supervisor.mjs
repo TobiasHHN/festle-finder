@@ -15,8 +15,13 @@
 //   EMU_ENDPOINT, EMU_CA_FILE, EMU_CREDENTIALS_FILE, GATEWAY_URL, API_URL, IMAGE_BUCKET, AWS_REGION,
 //   TABLE_NAME, USER_POOL_ID, ADMIN_POOL_ID, USER_POOL_CLIENT_ID, ADMIN_POOL_CLIENT_ID and the AWS_*
 //   emulator settings of scripts/emulator/lib.sh (emu_env), which only the API receives.
-// Children run detached (own process group on POSIX, no console on Windows): the console's Ctrl+C does
-// not reach them, so they cannot die halfway in an uncontrolled order; this process ends them.
+// The console's Ctrl+C must not reach the children, so they cannot die halfway in an uncontrolled order;
+// this process ends them. POSIX: children are detached (own process group). Windows: "detached" would mean
+// DETACHED_PROCESS, a child without console, and every console program it starts (Expo's workers, ...) would
+// open a new visible console window. So there the children are NOT detached and get a hidden console of their
+// own (CREATE_NO_WINDOW, which libuv sets for windowsHide only if no stdio entry is an inherited handle) that
+// their descendants inherit. Hence on Windows the output of API and proxy comes through pipes and this process
+// appends it to the log files. Non-detached children are in a kill-on-close job of this process.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -180,7 +185,8 @@ export function childSpecs(s, env = process.env) {
 //        afterProxyReady?: async () => void   (hook for the seed step, T-8),
 //        summary?: () => string, removeFiles?: string[],
 //        cleanup?: {command, args, env, cwd}, emulatorOwned?: boolean,
-//        out?, err?, installSignals?: boolean, graceMs?: number, pollMs?: number }
+//        out?, err?, installSignals?: boolean, graceMs?: number, pollMs?: number,
+//        logViaPipe?: boolean   (children's log files are written by this process; default: on Windows) }
 // Resolves with the exit code: 0 after a stop by the user, 1 after a failed start or a crash.
 export function supervise(cfg) {
   const out = cfg.out ?? process.stdout;
@@ -194,6 +200,7 @@ export function supervise(cfg) {
   let stopPromise = null;
   let finish;
   const finished = new Promise((r) => { finish = r; });
+  const logPipes = cfg.logViaPipe ?? IS_WIN; // log files are written by this process (Windows, see header)
 
   function lineSink(c, stream, dest) {
     let buf = '';
@@ -219,13 +226,21 @@ export function supervise(cfg) {
   function spawnChild(spec) {
     const c = { name: spec.name, spec, logFile: spec.logFile, ring: [], exited: false, code: null, logFd: null, proc: null };
     let stdio = ['ignore', 'pipe', 'pipe'];
+    const logViaPipe = !!spec.logFile && logPipes;
     if (spec.logFile) {
       fs.mkdirSync(path.dirname(spec.logFile), { recursive: true });
       c.logFd = fs.openSync(spec.logFile, 'a', 0o600);
-      stdio = ['ignore', c.logFd, c.logFd];
+      if (!logViaPipe) stdio = ['ignore', c.logFd, c.logFd];
     }
-    c.proc = spawn(spec.command, spec.args ?? [], { cwd: spec.cwd, env: spec.env, stdio, detached: true, windowsHide: true });
-    if (!spec.logFile) {
+    c.proc = spawn(spec.command, spec.args ?? [], { cwd: spec.cwd, env: spec.env, stdio, detached: !IS_WIN, windowsHide: true });
+    c.closed = new Promise((r) => { c.proc.once('close', r); c.proc.once('error', r); });
+    if (logViaPipe) {
+      // synchronous appends: what the child printed is in the file before tailOf reads it
+      for (const stream of [c.proc.stdout, c.proc.stderr]) {
+        stream.on('data', (d) => { if (c.logFd !== null) { try { fs.writeSync(c.logFd, d); } catch { /* disk full or closed */ } } });
+        stream.on('error', () => {});
+      }
+    } else if (!spec.logFile) {
       lineSink(c, c.proc.stdout, out);
       lineSink(c, c.proc.stderr, err);
     }
@@ -234,10 +249,13 @@ export function supervise(cfg) {
       c.code = -1;
       requestStop(1, `[local] ${c.name} could not be started: ${e.message}`);
     });
-    c.proc.on('exit', (code, signal) => {
+    c.proc.on('exit', async (code, signal) => {
       c.exited = true;
       c.code = code ?? signal;
-      if (!stopping) requestStop(1, `[local] ${c.name} stopped unexpectedly (${signal ? `signal ${signal}` : `exit code ${code}`}).\n${tailOf(c)}`);
+      if (stopping) return;
+      // Output piped by the child may still be on its way (also true for Expo's ring); a grandchild holding the pipe open must not block.
+      if (logViaPipe || !spec.logFile) await Promise.race([c.closed, sleep(500)]);
+      requestStop(1, `[local] ${c.name} stopped unexpectedly (${signal ? `signal ${signal}` : `exit code ${code}`}).\n${tailOf(c)}`);
     });
     started.push(c);
     return c;

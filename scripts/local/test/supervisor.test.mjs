@@ -62,6 +62,7 @@ const started = supervise({
   emulatorOwned: spec.owned,
   cleanup: spec.cleanup,
   graceMs: 500,
+  logViaPipe: spec.logViaPipe,
   pollMs: 50,
   afterProxyReady: spec.hook ? async () => {
     fs.appendFileSync(spec.dir + '/hook.log', 'hook ' + children.map((c) => fs.existsSync(c.readyFile)).join(',') + '\\n');
@@ -249,6 +250,61 @@ test('no password in any log file; the logins appear only on the terminal', asyn
       assert.equal(fs.readFileSync(path.join(dir, f), 'utf8').includes(PASSWORD), false, `${f} contains the password`);
     }
     assert.equal(r.stderr.includes(PASSWORD), false);
+  } finally { reap(dir); }
+});
+
+// ---------- hidden console on Windows ----------
+
+// The child starts a console program (powershell) WITHOUT windowsHide, like Expo's workers do. If the child had
+// no console (DETACHED_PROCESS), Windows would give that program a new visible console window. The program
+// reports its console window handle and whether it is visible; with the hidden console of the child there is none.
+const PROBE_CHILD = `
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+const [,, name, dir] = process.argv;
+fs.writeFileSync(dir + '/' + name + '.pid', String(process.pid));
+const ps = \`
+Add-Type -Namespace W -Name N -MemberDefinition '[DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);'
+$h = [W.N]::GetConsoleWindow()
+$v = $false
+if ($h -ne [System.IntPtr]::Zero) { $v = [W.N]::IsWindowVisible($h) }
+Set-Content -Path '\${dir}/probe.out' -Value ('hwnd=' + $h.ToInt64() + ' visible=' + $v)
+\`;
+spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { stdio: 'ignore' });
+setInterval(() => {}, 1000);
+`;
+
+test('Windows: console programs started by a child get no visible console window', { skip: process.platform !== 'win32' }, async () => {
+  const { dir, spec, mk } = setup({ owned: false, stopAfterStart: false });
+  fs.writeFileSync(path.join(dir, 'probe-child.mjs'), PROBE_CHILD);
+  const api = mk('api', 'ok', 'none');
+  api.args = [path.join(dir, 'probe-child.mjs'), 'api', dir];
+  api.readyFile = path.join(dir, 'probe.out');
+  spec.children = [api];
+  spec.stopAfterStart = true;
+  try {
+    const r = await run(dir, spec, 60000);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    const m = /hwnd=(\d+) visible=(\w+)/.exec(fs.readFileSync(path.join(dir, 'probe.out'), 'utf8'));
+    assert.ok(m, 'probe printed its result');
+    assert.equal(m[2], 'False', `a visible console window (hwnd ${m[1]}) was opened for a console program of a supervised child`);
+  } finally { reap(dir); }
+});
+
+test('log files written by the supervisor (pipe mode): appended, mode kept, last lines printed after a crash', async () => {
+  const { dir, spec, mk } = setup({ owned: false, stopAfterStart: false });
+  spec.logViaPipe = true;
+  spec.children[0] = { ...mk('api', 'crash'), logFile: path.join(dir, 'api.log') };
+  fs.writeFileSync(path.join(dir, 'api.log'), 'old line\n');
+  try {
+    const r = await run(dir, spec);
+    assert.equal(r.code, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /api stopped unexpectedly/);
+    assert.match(r.stderr, /api fatal: boom/);
+    const log = fs.readFileSync(path.join(dir, 'api.log'), 'utf8');
+    assert.match(log, /^old line\napi starting\n/);
+    assert.match(log, /api fatal: boom/);
+    for (const p of allPids(dir)) assert.equal(alive(p), false, `pid ${p} still alive`);
   } finally { reap(dir); }
 });
 

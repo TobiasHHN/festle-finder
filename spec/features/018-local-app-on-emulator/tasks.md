@@ -153,11 +153,17 @@ Decided on 2026-12-17: these come last instead of before T-8. If they find a pro
 
 **Result of T-7 and T-11 (2026-12-17):** accepted by Tobias Kuder. By hand: start, app reachable in the browser, sign-in, sign-out, events and an event with image. The proxy log of that run shows no request, approval, upload, edit or delete by hand; AC-9, AC-10 and AC-11 are accepted on the evidence of the e2e checks (T-9) and the Chrome run. Which browser was used is not recorded. After stopping, container, processes and login file were gone; the folder `.emulator/` remained (harmless, the next fresh start replaces its state).
 
+- [x] **T-14** Fix (Windows): `make local-up` opens extra terminal windows. Children are started with `detached: true`, so they have no console and Windows opens a visible one for each console program they start (e.g. Expo's Node workers); after the forced stop these windows stay open with an exit message. Done when start, use and stop open no window, Ctrl+C still ends everything in order, and an offline test covers it.
+  - area: infra, test
+  - covers: AC-1
+  - agent: implementer
+  - files: `scripts/local/supervisor.mjs`, `scripts/local/test/supervisor.test.mjs`
+
 ## AC coverage
 
 | AC | Tasks | AC | Tasks |
 |---|---|---|---|
-| AC-1 | T-6, T-7, T-12 | AC-8 | T-3, T-6, T-7, T-9, T-11 |
+| AC-1 | T-6, T-7, T-12, T-14 | AC-8 | T-3, T-6, T-7, T-9, T-11 |
 | AC-2 | T-6, T-8, T-9 | AC-9 | T-9, T-11 |
 | AC-3 | T-1, T-9, T-12 | AC-10 | T-3, T-5, T-9, T-11 |
 | AC-4 | T-1, T-2, T-9 | AC-11 | T-9, T-11 |
