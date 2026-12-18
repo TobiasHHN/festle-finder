@@ -94,9 +94,11 @@ Offline checks (no AWS, no token):
 
 ```bash
 make test-scripts                                                # bash tests, incl. the Node tests in loadtest/test/
-API_URL=https://example.invalid k6 inspect loadtest/k6/stress.js  # k6 parses the script
-API_URL=https://example.invalid k6 inspect loadtest/k6/spike.js
+k6 inspect -e API_URL=https://example.invalid loadtest/k6/stress.js  # k6 parses the script
+k6 inspect -e API_URL=https://example.invalid loadtest/k6/spike.js
 ```
+
+`k6 inspect` ignores the shell environment by default (`k6 run` does not), so `API_URL` is passed with `-e`.
 
 ## Scenarios
 

@@ -25,8 +25,13 @@ done
 # AC-4: k6 inspect, only with a real k6 (the stub lives in scripts/tests/stubs, not on PATH yet)
 if [ -n "$REAL_K6" ]; then
   for s in stress spike; do
-    API_URL=https://example.invalid "$REAL_K6" inspect "${LT}/k6/${s}.js" > /dev/null || fail "k6 inspect ${s}.js failed"
+    "$REAL_K6" inspect -e API_URL=https://example.invalid "${LT}/k6/${s}.js" > "${TMPDIR:-/tmp}/k6inspect_${s}.$$.json" || fail "k6 inspect ${s}.js failed"
   done
+  # AC-6/AC-7 against real k6: stress has the two nfr4 thresholds, spike has none
+  I_STRESS="${TMPDIR:-/tmp}/k6inspect_stress.$$.json"; I_SPIKE="${TMPDIR:-/tmp}/k6inspect_spike.$$.json"
+  jq -e '.thresholds | has("http_req_failed{step:nfr4}") and has("http_req_duration{step:nfr4,name:search}") and (length == 2)' "$I_STRESS" > /dev/null || fail "stress thresholds wrong"
+  jq -e '(.thresholds // {}) | length == 0' "$I_SPIKE" > /dev/null || fail "spike must have no thresholds"
+  rm -f "$I_STRESS" "$I_SPIKE"
   echo "k6 inspect ok"
 else
   echo "SKIP k6 inspect (k6 not installed)"
