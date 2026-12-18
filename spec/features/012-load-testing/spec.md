@@ -98,7 +98,8 @@ No new items or attributes. The test exercises AP-1 (`Query` on GSI1 per geohash
 - 2026-12-18 (during planning): AC-3 seeds with an ID token copied from a browser sign-in instead of a scripted sign-in, because both Cognito app clients allow only the Hosted UI code flow and enabling `ALLOW_USER_PASSWORD_AUTH` would weaken auth on every stage. AC-6 checks the `items` array, matching CONVENTIONS §2 and the backend. No change in scope.
 
 ## Open questions
-- [ ] Is the account's Lambda concurrency quota 1,000 or a lower new-account value? If it is below the peak of the stress steps, do we request an increase or document the throttles as the found limit? (owner: Philipp Storz, check before the first live run)
+- [x] Is the account's Lambda concurrency quota 1,000 or a lower new-account value? If it is below the peak of the stress steps, do we request an increase or document the throttles as the found limit? (owner: Philipp Storz, check before the first live run)
+  - 2026-12-18: the quota in eu-central-1 is 400 (all unreserved). Decision: keep 400, no increase. Stress (≈ 35–50 concurrent environments expected) stays far below it; throttles in the spike's cold-start phase, if any, are documented as the found limit in the spike `summary.md` and the README.
 - [ ] Who approves the creator test account on `dev-loadtest` (needs an admin with MFA in that stage's Admin Pool)? (owner: Philipp Storz)
 - [ ] Reviewer for this spec (second engineer). (owner: team, weekly sync)
 
