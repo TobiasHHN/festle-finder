@@ -286,7 +286,7 @@ Source: [ROADMAP](../ROADMAP.md). Feature numbers and streams are listed there.
 2. **Walking skeleton (Phase 1):** 001 infra skeleton (Terraform, S3 + CloudFront, hello world), 014 Expo skeleton (web build, env config, API client), 003 backend skeleton (Go Lambda container, ECR, HTTP API, `/health`, JWT authorizers), 002 auth (User Pool + Admin Pool, login in the app), 011 deploy scripts (`make deploy STAGE=…`). Milestone M1: the web build is served from CloudFront, a signed-in user calls an authorized test route (`/me`).
 3. **Backend core (Phase 2):** 004 events CRUD, 008 creator approval, 007 image upload (presigned POST), 009 admin moderation, 010 observability (logs, alarms, budget). Milestone M2.
 4. **Frontend (Phase 3):** 005 map and filter, 006 event details, 015 organizer and admin screens. Milestone M3: all FRs work end-to-end in the web app.
-5. **Load test and pricing (Phase 4):** 012 load test on a `dev-loadtest` stage with prod settings, 013 pricing analysis. Milestone M4.
+5. **Load test and pricing (Phase 4):** 012 load test on a `dev-loadtest` stage (dev stage with alarms on), 013 pricing analysis. Milestone M4.
 6. **Documentation and prod (Phase 5):** README completion, prod deploy from `main`. Milestone M5.
 
 ---

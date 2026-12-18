@@ -69,7 +69,7 @@ Stream C does not wait for this phase: 005, 006 and 015 are built against the mo
 ### Phase 4 – Load test & pricing
 | Feature | Stream | Depends on |
 |---|---|---|
-| 012 load-testing (`loadtest/`, results vs NFR-4) | D | M3, deployed to a dedicated `dev-loadtest` stage with prod settings |
+| 012 load-testing (`loadtest/`, results vs NFR-4) | D | M3, deployed to a dedicated `dev-loadtest` stage (dev stage with alarms on; same Lambda/API/DynamoDB config as prod) |
 | 013 pricing-analysis (idle vs. load, Pricing Calculator) | D | 012 numbers |
 
 **Milestone M4:** load-test results and the cost model are in `loadtest/` and the README.
