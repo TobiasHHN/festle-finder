@@ -24,7 +24,7 @@ Implementation may only start once the spec is `approved`. Keep this table in sy
 | 009 | admin-moderation: admin soft-deletes any event via DELETE /admin/events/{id}; images kept (007 AC-19) | Tobias Kuder | in-progress | spec/features/009-admin-moderation/ |
 | 010 | observability: access logs + 14-day retention, alarms (prod default) via SNS e-mail, $5 account budget | Tobias Kuder | in-progress | spec/features/010-observability/ |
 | 011 | deploy-scripts: scripted manual build & deploy (Makefile), per-engineer dev stages, prod guard | Philipp Storz | in-progress | spec/features/011-deploy-scripts/ |
-| 012 | load-testing: k6 stress + spike on GET /events, /events/{id} (dev-loadtest), CloudWatch scaling evidence, NFR-4 | Philipp Storz | draft | spec/features/012-load-testing/ |
+| 012 | load-testing: k6 stress + spike on GET /events, /events/{id} (dev-loadtest), CloudWatch scaling evidence, NFR-4 | Philipp Storz | approved | spec/features/012-load-testing/ |
 | 013 | pricing-analysis: cost model | TBD | not started | spec/features/013-pricing-analysis/ |
 | 014 | expo-skeleton: web-first Expo app, env config, API client, web build | Philipp Storz | done | spec/features/014-expo-skeleton/ |
 | 015 | admin-and-organizer-screens: profile (016 UI), organizer request + event management with images, admin approval + moderation | Tobias Kuder | in-progress | spec/features/015-admin-and-organizer-screens/ |

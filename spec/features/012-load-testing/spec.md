@@ -3,7 +3,7 @@ id: 012
 title: Load testing – k6 stress and spike tests on the public search, scaling evidence from CloudWatch
 owner: Philipp Storz
 reviewer: TBD
-status: draft   # draft -> approved -> in-progress -> done
+status: approved   # draft -> approved -> in-progress -> done
 created: 2026-12-18
 ---
 
@@ -34,12 +34,12 @@ NFR-4 requires "≥ 100 concurrent users on event search without errors", and th
 **Scripts and safety**
 - **AC-1** (layout): Given the repo, then `loadtest/` contains the k6 scripts for the two scenarios (AC-5, AC-6), the seed script (AC-3), the collect script (AC-8), a `README.md` (prerequisites, one-time setup, commands, how to read results) and a `results/` folder. Make targets wrap them (names fixed in the plan), and `make help` lists them.
 - **AC-2** (stage guard): Given `STAGE=prod` or a stage that is not `dev-<name>`, when any load-test, seed or collect target is run, then it exits non-zero before sending a request, with a message naming the allowed stages. The API base URL is read from the Terraform outputs of the given stage, never typed by hand or committed.
-- **AC-3** (seed through the API, idempotent): Given `dev-loadtest` and the creator test account's credentials in environment variables, when the seed target runs, then it signs in once and creates a fixed set of published events through `POST /events` (count and spread fixed in the plan: at least 200 events spread over several geohash-4 cells around one center, with dates in the next 60 days), and prints how many were created and how many already existed. A second run creates nothing new. It never prints or writes tokens or passwords. Offline: with a stubbed `fetch`, a second run sends no `POST /events`.
+- **AC-3** (seed through the API, idempotent): Given `dev-loadtest` and an ID token of the creator test account in an environment variable (copied by the human from a browser sign-in to the `dev-loadtest` web app; the Cognito clients allow only the Hosted UI code flow, and this feature adds no password auth flow), when the seed target runs, then it creates a fixed set of published events through `POST /events` (count and spread fixed in the plan: at least 200 events spread over several geohash-4 cells around one center, with dates in the next 60 days), and prints how many were created and how many already existed. A second run creates nothing new. It never prints or writes tokens or passwords. Offline: with a stubbed `fetch`, a second run sends no `POST /events`.
 - **AC-4** (offline checks): Given the repo without AWS credentials, when the offline load-test checks run (part of `make check` or `make test-scripts`, decided in the plan), then they pass: `k6 inspect` succeeds on both scenario scripts (or a pure-JS check of their `options` where k6 is missing, decided in the plan), and the seed and collect scripts' tests pass with stubbed `fetch` / `aws`.
 
 **Scenarios**
 - **AC-5** (stress scenario, NFR-4): Given a seeded `dev-loadtest`, when the stress scenario runs, then k6 drives a stepwise ramp of virtual users. Each VU repeats: `GET /events` with a search around the seed center (radius and filters varied from a fixed list), then `GET /events/{id}` for one id from that response, then a think time of 1–3 s. The first step ramps to **100 VUs and holds them for at least 5 minutes** (tagged as the NFR-4 step). Later steps go beyond, up to at least 500 VUs (exact steps in the plan), each held long enough for one full CloudWatch period (≥ 1 min).
-- **AC-6** (k6 thresholds): Given the stress scenario, then k6 enforces on the NFR-4 step: `http_req_failed` rate == 0 and `http_req_duration` p95 < 500 ms for `GET /events`. A run that breaks either threshold exits non-zero. Later steps record latency and errors but do not fail the run (they find the limit). Checks verify status `200` and a JSON body with an `events` array (search) or an `id` (details).
+- **AC-6** (k6 thresholds): Given the stress scenario, then k6 enforces on the NFR-4 step: `http_req_failed` rate == 0 and `http_req_duration` p95 < 500 ms for `GET /events`. A run that breaks either threshold exits non-zero. Later steps record latency and errors but do not fail the run (they find the limit). Checks verify status `200` and a JSON body with an `items` array (search, CONVENTIONS §2) or an `id` (details).
 - **AC-7** (spike scenario): Given `dev-loadtest` with no API requests for at least 15 minutes (the script checks the last `Invocations` datapoint in CloudWatch and refuses to start otherwise, unless `FORCE=1`), when the spike scenario runs, then the arrival rate jumps from 0 to a high fixed rate within 10 s (rate fixed in the plan, at least 200 requests/s), holds for at least 2 minutes and drops to 0. It records errors and latency but enforces no latency threshold (cold starts are expected); the error rate is reported.
 
 **Evidence**
@@ -80,7 +80,7 @@ No new items or attributes. The test exercises AP-1 (`Query` on GSI1 per geohash
 | `loadtest/` | k6 scenario scripts, seed script (Node, built-in modules only, may reuse `scripts/local/lib`), collect script (bash + `aws` CLI + `jq`), `README.md`, `results/` | No Terraform change |
 | `Makefile` | load-test, seed and collect targets with `STAGE=dev-<name>` | Stage guard as in 011 |
 | Stage `dev-loadtest` | Deployed with the normal `make deploy STAGE=dev-loadtest ENABLE_ALARMS=true` by a human | `ALERT_EMAIL` optional; alarms fire during stress on purpose and are evidence for Monitoring |
-| Accounts | One creator test account on the `dev-loadtest` User Pool (sign-up, then approved once by an admin through 008) | Credentials only in env vars, never in git |
+| Accounts | One creator test account on the `dev-loadtest` User Pool (sign-up, then approved once by an admin through 008) | For seeding, the human signs in through the web app and passes the ID token via env var. No password or token in git |
 
 ## Non-functional
 - **Security:** only public routes under load; the creator account is used once for seeding. No tokens, passwords or e-mails in logs or results. Collect uses read-only CloudWatch/Logs calls with short-lived credentials. No new IAM for the Lambda. Never against `prod` (AC-2).
@@ -93,6 +93,9 @@ No new items or attributes. The test exercises AP-1 (`Query` on GSI1 per geohash
 - Distributed load generation (k6 Cloud, several machines). One laptop is enough for the planned rates; if it is not, the plan says so.
 - Changing the backend, Lambda memory or concurrency settings, or 010's alarm threshold (only recommended here).
 - Running the tests on a schedule or in CI (there is no CI).
+
+## Changes after approval
+- 2026-12-18 (during planning): AC-3 seeds with an ID token copied from a browser sign-in instead of a scripted sign-in, because both Cognito app clients allow only the Hosted UI code flow and enabling `ALLOW_USER_PASSWORD_AUTH` would weaken auth on every stage. AC-6 checks the `items` array, matching CONVENTIONS §2 and the backend. No change in scope.
 
 ## Open questions
 - [ ] Is the account's Lambda concurrency quota 1,000 or a lower new-account value? If it is below the peak of the stress steps, do we request an increase or document the throttles as the found limit? (owner: Philipp Storz, check before the first live run)
