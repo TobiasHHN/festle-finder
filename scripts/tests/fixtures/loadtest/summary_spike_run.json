@@ -1,0 +1,1 @@
+{"stage":"dev-loadtest","scenario":"spike","startUtc":"2026-12-18T11:00:00.000Z","endUtc":"2026-12-18T11:03:30.000Z","k6Version":"v1.4.0","concurrencyLimit":50,"k6ExitCode":0}

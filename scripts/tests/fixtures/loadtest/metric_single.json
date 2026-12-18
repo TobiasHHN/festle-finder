@@ -1,0 +1,1 @@
+{"MetricDataResults":[{"Id":"lambda_invocations","Label":"Invocations","Timestamps":["2026-12-18T10:00:00+00:00"],"Values":[120.0],"StatusCode":"Complete"}],"Messages":[]}

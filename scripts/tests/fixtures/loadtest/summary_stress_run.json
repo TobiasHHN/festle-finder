@@ -1,0 +1,10 @@
+{"stage":"dev-loadtest","scenario":"stress","startUtc":"2026-12-18T10:00:00.000Z","endUtc":"2026-12-18T10:22:00.000Z","k6Version":"v1.4.0","concurrencyLimit":1000,"k6ExitCode":0,"steps":[
+{"name":"ramp-100","startUtc":"2026-12-18T10:00:00.000Z","endUtc":"2026-12-18T10:02:00.000Z"},
+{"name":"nfr4","startUtc":"2026-12-18T10:02:00.000Z","endUtc":"2026-12-18T10:08:00.000Z"},
+{"name":"ramp-200","startUtc":"2026-12-18T10:08:00.000Z","endUtc":"2026-12-18T10:09:00.000Z"},
+{"name":"hold-200","startUtc":"2026-12-18T10:09:00.000Z","endUtc":"2026-12-18T10:12:00.000Z"},
+{"name":"ramp-300","startUtc":"2026-12-18T10:12:00.000Z","endUtc":"2026-12-18T10:13:00.000Z"},
+{"name":"hold-300","startUtc":"2026-12-18T10:13:00.000Z","endUtc":"2026-12-18T10:16:00.000Z"},
+{"name":"ramp-500","startUtc":"2026-12-18T10:16:00.000Z","endUtc":"2026-12-18T10:18:00.000Z"},
+{"name":"hold-500","startUtc":"2026-12-18T10:18:00.000Z","endUtc":"2026-12-18T10:21:00.000Z"},
+{"name":"ramp-down","startUtc":"2026-12-18T10:21:00.000Z","endUtc":"2026-12-18T10:22:00.000Z"}]}

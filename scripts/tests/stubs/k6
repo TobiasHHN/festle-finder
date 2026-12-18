@@ -1,0 +1,19 @@
+#!/bin/bash
+# k6 stub. Besides logging/answering like the other stubs, `k6 run` simulates k6's output files:
+# next to the --summary-export path it writes summary.json and report.html (the K6_WEB_DASHBOARD_EXPORT path),
+# and copies every file of $STUB_K6_PLANT_DIR (if set) into the same directory (to test the secret/image scan).
+case "${1:-}" in
+  run)
+    prev=""
+    for a in "$@"; do
+      if [ "$prev" = "--summary-export" ]; then
+        d="$(dirname "$a")"
+        printf '{"metrics":{}}\n' > "$a"
+        if [ -n "${K6_WEB_DASHBOARD_EXPORT:-}" ]; then printf '<html></html>\n' > "$K6_WEB_DASHBOARD_EXPORT"; fi
+        if [ -n "${STUB_K6_PLANT_DIR:-}" ]; then cp -R "${STUB_K6_PLANT_DIR}/." "$d/"; fi
+      fi
+      prev="$a"
+    done
+    ;;
+esac
+STUB_CMD=k6 exec /bin/bash "$(dirname "$0")/_stub.sh" "$@"

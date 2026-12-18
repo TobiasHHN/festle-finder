@@ -11,7 +11,7 @@ mk() { "$MAKE" -s -C "$REPO_ROOT" "$@"; }
 (
   setup_stubs
   assert_exit 0 mk help
-  for t in help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe local-up local-test; do
+  for t in help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe local-up local-test loadtest-seed loadtest-stress loadtest-spike loadtest-collect; do
     case "$LAST_OUTPUT" in
       *"  ${t} "*) ;;
       *) fail "help does not list ${t}: ${LAST_OUTPUT}" ;;
@@ -79,6 +79,31 @@ mk() { "$MAKE" -s -C "$REPO_ROOT" "$@"; }
   assert_contains "$LAST_OUTPUT" "scripts/local/test.sh"
   assert_exit 0 mk -n local-up LOCAL_PROXY_PORT=18082 LOCAL_API_PORT=18083
   assert_eq "" "$(cat "$STUB_LOG")" "STUB_LOG empty"
+)
+# 012: load-test targets dispatch to loadtest/ (dry run), through BASH_CMD
+(
+  setup_stubs
+  assert_exit 0 mk -n loadtest-seed STAGE=dev-loadtest
+  assert_contains "$LAST_OUTPUT" "loadtest/seed/run-seed.sh"
+  assert_exit 0 mk -n loadtest-stress STAGE=dev-loadtest
+  assert_contains "$LAST_OUTPUT" "loadtest/run.sh stress"
+  assert_exit 0 mk -n loadtest-spike STAGE=dev-loadtest FORCE=1
+  assert_contains "$LAST_OUTPUT" "loadtest/run.sh spike"
+  assert_exit 0 mk -n loadtest-collect DIR=loadtest/results/x
+  assert_contains "$LAST_OUTPUT" 'loadtest/collect.sh "loadtest/results/x"'
+  assert_exit 0 mk -n loadtest-collect DIR=loadtest/results/x FROM=2026-12-18T10:00:00Z TO=2026-12-18T10:30:00Z
+  assert_contains "$LAST_OUTPUT" "2026-12-18T10:00:00Z 2026-12-18T10:30:00Z"
+  assert_eq "" "$(cat "$STUB_LOG")" "STUB_LOG empty"
+)
+# 012: real run of the guards (no script call): DIR required, FROM and TO only together
+(
+  setup_stubs
+  assert_exit 2 mk loadtest-collect
+  assert_contains "$LAST_OUTPUT" "DIR is required"
+  assert_exit 2 mk loadtest-collect DIR=x FROM=2026-12-18T10:00:00Z
+  assert_contains "$LAST_OUTPUT" "FROM and TO must be given together"
+  assert_exit 2 mk loadtest-collect DIR=x TO=2026-12-18T10:00:00Z
+  assert_contains "$LAST_OUTPUT" "FROM and TO must be given together"
 )
 # Windows: no recipe line may call a bare bash or awk (WSL bash.exe / missing awk in PowerShell)
 if grep -nE '^[[:space:]]+@?(bash|awk)([[:space:]]|$)' "$REPO_ROOT/Makefile"; then

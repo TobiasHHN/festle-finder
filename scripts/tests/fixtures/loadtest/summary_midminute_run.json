@@ -1,0 +1,7 @@
+{"stage":"dev-loadtest","scenario":"stress","startUtc":"2026-12-18T10:00:37.000Z","endUtc":"2026-12-18T10:08:00.000Z","k6Version":"v1.4.0","concurrencyLimit":1000,"k6ExitCode":0,"steps":[
+{"name":"A","startUtc":"2026-12-18T10:00:37.000Z","endUtc":"2026-12-18T10:01:37.000Z"},
+{"name":"B","startUtc":"2026-12-18T10:01:37.000Z","endUtc":"2026-12-18T10:02:37.000Z"},
+{"name":"C","startUtc":"2026-12-18T10:02:37.000Z","endUtc":"2026-12-18T10:04:07.000Z"},
+{"name":"D","startUtc":"2026-12-18T10:05:00.000Z","endUtc":"2026-12-18T10:05:30.000Z"},
+{"name":"E","startUtc":"2026-12-18T10:05:30.000Z","endUtc":"2026-12-18T10:06:00.000Z"},
+{"name":"F","startUtc":"2026-12-18T10:07:00.000Z","endUtc":"2026-12-18T10:08:00.000Z"}]}

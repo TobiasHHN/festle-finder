@@ -1,0 +1,410 @@
+[
+  {
+    "Id": "lambda_invocations",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Invocations",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_concurrent_max",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "ConcurrentExecutions",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Maximum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_duration_p50",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Duration",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "p50"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_duration_p95",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Duration",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "p95"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_duration_p99",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Duration",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "p99"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_duration_max",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Duration",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Maximum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_errors",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "lambda_throttles",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "__FUNCTION_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "api_count",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "Count",
+        "Dimensions": [
+          {
+            "Name": "ApiId",
+            "Value": "__API_ID__"
+          },
+          {
+            "Name": "Stage",
+            "Value": "$default"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "api_latency_p95",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "Latency",
+        "Dimensions": [
+          {
+            "Name": "ApiId",
+            "Value": "__API_ID__"
+          },
+          {
+            "Name": "Stage",
+            "Value": "$default"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "p95"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "api_integration_latency_p95",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "IntegrationLatency",
+        "Dimensions": [
+          {
+            "Name": "ApiId",
+            "Value": "__API_ID__"
+          },
+          {
+            "Name": "Stage",
+            "Value": "$default"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "p95"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "api_4xx",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "4xx",
+        "Dimensions": [
+          {
+            "Name": "ApiId",
+            "Value": "__API_ID__"
+          },
+          {
+            "Name": "Stage",
+            "Value": "$default"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "api_5xx",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "5xx",
+        "Dimensions": [
+          {
+            "Name": "ApiId",
+            "Value": "__API_ID__"
+          },
+          {
+            "Name": "Stage",
+            "Value": "$default"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_read_units",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ConsumedReadCapacityUnits",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_gsi1_read_units",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ConsumedReadCapacityUnits",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          },
+          {
+            "Name": "GlobalSecondaryIndexName",
+            "Value": "GSI1"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_throttled_query",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          },
+          {
+            "Name": "Operation",
+            "Value": "Query"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_throttled_getitem",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          },
+          {
+            "Name": "Operation",
+            "Value": "GetItem"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Sum"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_latency_query",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "SuccessfulRequestLatency",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          },
+          {
+            "Name": "Operation",
+            "Value": "Query"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Average"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_latency_getitem",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "SuccessfulRequestLatency",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          },
+          {
+            "Name": "Operation",
+            "Value": "GetItem"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Average"
+    },
+    "ReturnData": true
+  },
+  {
+    "Id": "ddb_gsi1_latency_query",
+    "MetricStat": {
+      "Metric": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "SuccessfulRequestLatency",
+        "Dimensions": [
+          {
+            "Name": "TableName",
+            "Value": "__TABLE_NAME__"
+          },
+          {
+            "Name": "GlobalSecondaryIndexName",
+            "Value": "GSI1"
+          },
+          {
+            "Name": "Operation",
+            "Value": "Query"
+          }
+        ]
+      },
+      "Period": 60,
+      "Stat": "Average"
+    },
+    "ReturnData": true
+  }
+]

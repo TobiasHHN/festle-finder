@@ -1,0 +1,2 @@
+{"metrics":{"http_req_failed{step:nfr4}":{"type":"rate","contains":"default","value":0,"rate":0,"thresholds":{"rate==0":false}},
+"http_req_duration{step:nfr4,name:search}":{"avg":120.5,"p(95)":312.4,"thresholds":{"p(95)<500":false}}}}

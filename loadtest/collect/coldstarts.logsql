@@ -1,0 +1,5 @@
+fields @timestamp, @duration, @initDuration
+| filter @type = "REPORT"
+| fields ispresent(@initDuration) as cold
+| stats count(*) as invocations, count(@initDuration) as coldStarts, min(@initDuration) as minInitMs, avg(@initDuration) as avgInitMs, max(@initDuration) as maxInitMs, pct(@duration, 95) as p95DurationMs by cold
+| sort cold desc

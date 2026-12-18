@@ -7,7 +7,11 @@ SCRIPTS_DIR="$(cd "${TESTS_DIR}/.." && pwd)"
 failed=0
 
 # 1. syntax check (find, not globstar: macOS bash 3.2)
-syntax_files="$(find "$SCRIPTS_DIR" -type f \( -name '*.sh' -o -path '*/tests/stubs/*' \) | LC_ALL=C sort)"
+syntax_files="$(
+  find "$SCRIPTS_DIR" -type f \( -name '*.sh' -o -path '*/tests/stubs/*' \)
+  find "${SCRIPTS_DIR}/../loadtest" -type f -name '*.sh'
+)"
+syntax_files="$(printf '%s\n' "$syntax_files" | LC_ALL=C sort)"
 syn_ok=1
 while IFS= read -r f; do
   [ -n "$f" ] || continue

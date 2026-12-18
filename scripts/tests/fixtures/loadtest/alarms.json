@@ -1,0 +1,1 @@
+{"MetricAlarms":[{"AlarmName":"partyfinder-dev-loadtest-lambda-errors","StateValue":"OK"},{"AlarmName":"partyfinder-dev-loadtest-lambda-duration-p95","StateValue":"OK"}],"CompositeAlarms":[]}

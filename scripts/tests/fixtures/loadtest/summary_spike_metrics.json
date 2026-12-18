@@ -1,0 +1,52 @@
+{
+  "MetricDataResults": [
+    {
+      "Id": "api_count",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-18T11:00:00+00:00",
+        "2026-12-18T11:01:00+00:00"
+      ],
+      "Values": [
+        6000,
+        18000
+      ]
+    },
+    {
+      "Id": "lambda_concurrent_max",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-18T11:00:00+00:00",
+        "2026-12-18T11:01:00+00:00"
+      ],
+      "Values": [
+        50,
+        50
+      ]
+    },
+    {
+      "Id": "lambda_throttles",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-18T11:00:00+00:00",
+        "2026-12-18T11:01:00+00:00"
+      ],
+      "Values": [
+        100,
+        900
+      ]
+    },
+    {
+      "Id": "api_5xx",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-18T11:00:00+00:00",
+        "2026-12-18T11:01:00+00:00"
+      ],
+      "Values": [
+        100,
+        900
+      ]
+    }
+  ]
+}

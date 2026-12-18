@@ -200,4 +200,13 @@ make local-test                               # bash scripts/local/test.sh: e2e 
 #   differences from AWS: API runs outside Lambda and is called by the proxy, not by API Gateway; no CloudFront; no admin MFA; other token issuer
 #   the proxy converts the group format and answers /logout itself
 #   not a replacement for a dev stage: dev-stage smoke tests are still required
+# load tests on a dev stage (feature 012, spec/features/012-load-testing/spec.md, loadtest/README.md). Never prod
+#   prerequisites: k6 >= 1.0, Node 22, aws, jq, terraform, `aws login`; stage deployed with ENABLE_ALARMS=true
+make loadtest-seed STAGE=dev-loadtest         # 240 LT-* events via POST /events; needs LOADTEST_ID_TOKEN (creator ID token) in the env, never echoed
+make loadtest-stress STAGE=dev-loadtest       # k6 stress (~22 min) -> loadtest/results/<date>-stress[-HHMM]/; exit 99 = NFR-4 thresholds broken
+make loadtest-spike STAGE=dev-loadtest        # k6 spike from an idle Lambda (15 min idle check); FORCE=1 skips the check
+make loadtest-collect DIR=loadtest/results/<run>   # CloudWatch + Logs Insights -> metrics/alarms/coldstarts.json, summary.md
+#   FROM=<ISO UTC> TO=<ISO UTC> (both or none): window collect into <run>/window-<FROM>_<TO>/ (scale-to-zero evidence)
+#   run.sh exits 98 when the results scan finds an image, JWT, e-mail or account id (the file is deleted)
+#   offline tests are part of make test-scripts; agents never run these targets against AWS unless the human asks (rule 5)
 ```

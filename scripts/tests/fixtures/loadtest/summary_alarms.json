@@ -1,0 +1,4 @@
+{"AlarmNamePrefix":"partyfinder-dev-loadtest-","WindowStart":"2026-12-18T09:55:00Z","WindowEnd":"2026-12-18T10:27:00Z","Alarms":[
+{"AlarmName":"partyfinder-dev-loadtest-lambda-errors","StateValue":"ALARM","History":[
+{"AlarmName":"partyfinder-dev-loadtest-lambda-errors","Timestamp":"2026-12-18T10:12:00+00:00","HistoryItemType":"StateUpdate","HistorySummary":"Alarm updated from OK to ALARM"}]},
+{"AlarmName":"partyfinder-dev-loadtest-lambda-duration-p95","StateValue":"OK","History":[]}]}

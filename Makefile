@@ -2,7 +2,7 @@
 # GNU Make 3.81 compatible. STAGE is not validated here: the scripts do that (validate_stage).
 # Command-line variables (make deploy STAGE=prod CONFIRM=prod) are exported explicitly so the
 # scripts see them; plain environment variables (CONFIRM=prod make deploy ...) work as well.
-.PHONY: help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe local-up local-test
+.PHONY: help check plan deploy deploy-infra deploy-backend deploy-frontend test-scripts emulator-up emulator-down emulator-test emulator-probe local-up local-test loadtest-seed loadtest-stress loadtest-spike loadtest-collect
 
 export OWNER ALERT_EMAIL ENABLE_ALARMS SKIP_CHECKS CONFIRM STAGE
 
@@ -78,3 +78,21 @@ local-up: ## Start emulator, API, proxy and Expo web with test logins; Ctrl+C st
 
 local-test: ## Run the end-to-end checks against the running local app
 	@$(BASH_CMD) scripts/local/test.sh
+
+# Load tests (feature 012, dev stages only: the scripts refuse prod). FORCE is exported for the spike idle check.
+# FROM/TO: optional ISO UTC window for loadtest-collect (both or none).
+export FORCE
+
+loadtest-seed: ## Seed the load-test events; needs LOADTEST_ID_TOKEN (STAGE=dev-<name>)
+	@$(BASH_CMD) loadtest/seed/run-seed.sh
+
+loadtest-stress: ## Run the k6 stress test against a dev stage (STAGE=dev-<name>)
+	@$(BASH_CMD) loadtest/run.sh stress
+
+loadtest-spike: ## Run the k6 spike test, needs an idle Lambda (STAGE=dev-<name> [FORCE=1])
+	@$(BASH_CMD) loadtest/run.sh spike
+
+loadtest-collect: ## Collect CloudWatch evidence for a run (DIR=<results-dir> [FROM=.. TO=..])
+	@test -n "$(DIR)" || { echo "ERROR: DIR is required, e.g. make loadtest-collect DIR=loadtest/results/<run>" >&2; exit 2; }
+	@if test -n "$(FROM)$(TO)"; then test -n "$(FROM)" && test -n "$(TO)" || { echo "ERROR: FROM and TO must be given together (ISO UTC, e.g. 2026-12-18T10:00:00Z)" >&2; exit 2; }; fi
+	@$(BASH_CMD) loadtest/collect.sh "$(DIR)" $(FROM) $(TO)
