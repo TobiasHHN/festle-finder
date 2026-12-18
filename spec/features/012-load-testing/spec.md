@@ -3,7 +3,7 @@ id: 012
 title: Load testing – k6 stress and spike tests on the public search, scaling evidence from CloudWatch
 owner: Philipp Storz
 reviewer: TBD
-status: approved   # draft -> approved -> in-progress -> done
+status: in-progress   # draft -> approved -> in-progress -> done
 created: 2026-12-18
 ---
 

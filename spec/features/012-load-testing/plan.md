@@ -110,7 +110,7 @@ Steps 1, 2 and 5 touch disjoint files and can run in parallel.
 | Lambda environments survive the 15 min idle wait, so spike shows few cold starts | Medium | Weaker cold-start evidence | Report the measured count honestly; optionally wait 30+ min; never force recycling by changing the function (that would be a deploy) |
 | Laptop or home uplink becomes the bottleneck at 500 VUs / 300 it/s | Low–Med | Client-side latency inflates p95 | k6 reports `http_req_blocked`/`connecting` and dropped iterations; README notes the machine and network; lower the peak if `dropped_iterations` > 0 |
 | ID token expires (1 h) during seeding | Low | Seed stops halfway | Seed is idempotent; rerun with a fresh token |
-| `@initDuration` not discovered for container-image Lambdas with the Web Adapter | Low | AC-9 empty | Fall back to parsing `Init Duration:` with `parse @message` in the same query (offline-tested) |
+| `@initDuration` not discovered for container-image Lambdas with the Web Adapter | Low | AC-9 empty | Verify the query in the Logs Insights console on the first live run (T-11); a string `parse` fallback was dropped in T-17 because it breaks min/avg/max. If `@initDuration` is missing, add a numeric parse then |
 | Alarms on `dev-loadtest` e-mail the team during tests | High (intended) | Noise | `ALERT_EMAIL` optional; README says alarms are expected and are Monitoring evidence |
 | Search caps (005 AC-13) return few items for a 50 km radius | Low | Unrealistic load | Generator spreads events so 25/50 km searches hit 20+ items; `events.test.mjs` asserts it |
 
