@@ -1,0 +1,58 @@
+{
+    "queryLanguage": "CWLI",
+    "results": [
+        [
+            {
+                "field": "cold",
+                "value": "1"
+            },
+            {
+                "field": "invocations",
+                "value": "54"
+            },
+            {
+                "field": "coldStarts",
+                "value": "54"
+            },
+            {
+                "field": "minInitMs",
+                "value": "30.03"
+            },
+            {
+                "field": "avgInitMs",
+                "value": "51.7831"
+            },
+            {
+                "field": "maxInitMs",
+                "value": "150.34"
+            },
+            {
+                "field": "p95DurationMs",
+                "value": "387.42"
+            }
+        ],
+        [
+            {
+                "field": "cold",
+                "value": "0"
+            },
+            {
+                "field": "invocations",
+                "value": "244068"
+            },
+            {
+                "field": "p95DurationMs",
+                "value": "240.031"
+            }
+        ]
+    ],
+    "statistics": {
+        "recordsMatched": 244122.0,
+        "recordsScanned": 976680.0,
+        "estimatedRecordsSkipped": 0.0,
+        "bytesScanned": 150241782.0,
+        "estimatedBytesSkipped": 0.0,
+        "logGroupsScanned": 1.0
+    },
+    "status": "Complete"
+}
