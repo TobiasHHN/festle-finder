@@ -39,7 +39,7 @@ summarize() {
   assert_contains "$out" "- p95 duration ms, cold invocations: 800"
   assert_contains "$out" "- p95 duration ms, warm invocations: 40"
   # alarms
-  assert_contains "$out" "- 2026-12-18T10:12:00+00:00 partyfinder-dev-loadtest-lambda-errors: OK -> ALARM"
+  assert_contains "$out" "- 2026-12-18T10:12:00Z partyfinder-dev-loadtest-lambda-errors: OK -> ALARM"
   assert_not_contains "$out" "partyfinder-dev-loadtest-lambda-duration-p95: "
   # NFR-4 (AC-13)
   assert_contains "$out" "Highest step meeting NFR-4 thresholds: nfr4 (100 VUs; failed rate 0, search p95 312.4 ms)"
@@ -126,6 +126,23 @@ none"
   out="$(summarize summary_spike_run.json metric_single.json query_complete.json alarms.json "")"
   assert_contains "$out" "# Load test summary"
   assert_not_contains "$out" "scaled to zero"
+)
+
+# 6. timestamps with a UTC offset (the AWS CLI prints local time): same instants, identical summary (tables, alarms).
+# Run under a summer-time TZ too, where jq 1.6 fromdateiso8601 would be off by 1 h.
+(
+  for tz in UTC Europe/Berlin America/New_York; do
+    export TZ="$tz"
+    utc="$(summarize summary_stress_run.json summary_stress_metrics.json query_complete.json summary_alarms.json summary_k6_pass.json)"
+    assert_contains "$utc" "| 10:12 | ramp-300 | 60 | 45 | 90 | 210 | 0 | 7 | 7 | 0 | 3 |"
+    for off in plus0100 minus0500; do
+      out="$(summarize summary_stress_run.json "summary_stress_metrics_${off}.json" query_complete.json "summary_alarms_${off}.json" summary_k6_pass.json)"
+      assert_eq "$utc" "$out" "summary with ${off} timestamps (TZ=${tz})"
+    done
+  done
+  # summer date: offset and UTC inputs print the same UTC window
+  out="$(TZ=Europe/Berlin summarize summary_stress_run.json summary_empty_metrics.json summary_empty_cold.json summary_empty_alarms.json "" 2026-07-01T12:00:00+02:00 2026-07-01T05:30:00-0500)"
+  assert_contains "$out" "- Window: 2026-07-01T10:00:00Z .. 2026-07-01T10:30:00Z"
 )
 
 echo "PASS test_loadtest_summary"

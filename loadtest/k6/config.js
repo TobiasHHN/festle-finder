@@ -86,6 +86,9 @@ export const searchParams = [
   { radiusKm: 50, windowDays: 60, limit: 50, type: 'other' },
 ];
 
+// Spike setup(): collects event ids, so it must match the seeded events (no type filter).
+export const SETUP_SEARCH = { radiusKm: 50, windowDays: 60, limit: 50 };
+
 const DAY_MS = 86400000;
 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 

@@ -1,0 +1,27 @@
+{
+  "AlarmNamePrefix": "partyfinder-dev-loadtest-",
+  "WindowStart": "2026-12-23T22:29:25Z",
+  "WindowEnd": "2026-12-23T22:48:03Z",
+  "Alarms": [
+    {
+      "AlarmName": "partyfinder-dev-loadtest-api-5xx",
+      "StateValue": "OK",
+      "History": []
+    },
+    {
+      "AlarmName": "partyfinder-dev-loadtest-lambda-duration-p95",
+      "StateValue": "OK",
+      "History": []
+    },
+    {
+      "AlarmName": "partyfinder-dev-loadtest-lambda-errors",
+      "StateValue": "OK",
+      "History": []
+    },
+    {
+      "AlarmName": "partyfinder-dev-loadtest-lambda-throttles",
+      "StateValue": "OK",
+      "History": []
+    }
+  ]
+}

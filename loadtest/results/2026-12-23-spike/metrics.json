@@ -1,0 +1,370 @@
+{
+  "MetricDataResults": [
+    {
+      "Id": "lambda_invocations",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Invocations",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        27,
+        6989,
+        9033,
+        9646,
+        4714
+      ]
+    },
+    {
+      "Id": "lambda_concurrent_max",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api ConcurrentExecutions",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        2,
+        49,
+        60,
+        56,
+        81
+      ]
+    },
+    {
+      "Id": "lambda_duration_p50",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Duration p50",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        3.9123059157955398,
+        15.440971464722336,
+        17.461492979534057,
+        18.522060973151127,
+        22.28434528885138
+      ]
+    },
+    {
+      "Id": "lambda_duration_p95",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Duration p95",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        4.998578318467421,
+        267.0956799602136,
+        254.76230243507308,
+        251.13075016620698,
+        253.334060523607
+      ]
+    },
+    {
+      "Id": "lambda_duration_p99",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Duration p99",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        5.763016038957248,
+        346.01375199208275,
+        336.6677478099683,
+        337.7520999208763,
+        346.83675442991006
+      ]
+    },
+    {
+      "Id": "lambda_duration_max",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Duration Maximum",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        5.84,
+        412.07,
+        1317.62,
+        709.98,
+        611.55
+      ]
+    },
+    {
+      "Id": "lambda_errors",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Errors",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "Id": "lambda_throttles",
+      "Label": "AWS/Lambda partyfinder-dev-loadtest-api Throttles",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "Id": "api_count",
+      "Label": "AWS/ApiGateway lqxp0c7fb6 $default Count",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        27,
+        6989,
+        9033,
+        9646,
+        4714
+      ]
+    },
+    {
+      "Id": "api_latency_p95",
+      "Label": "AWS/ApiGateway lqxp0c7fb6 $default Latency",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        14.301227800976328,
+        272.7887612441144,
+        263.1314817622867,
+        258.7626995164476,
+        267.6159751605488
+      ]
+    },
+    {
+      "Id": "api_integration_latency_p95",
+      "Label": "AWS/ApiGateway lqxp0c7fb6 $default IntegrationLatency",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        13.947865301692561,
+        272.5427378356812,
+        262.8287751088221,
+        258.53633355590557,
+        267.35583100230053
+      ]
+    },
+    {
+      "Id": "api_4xx",
+      "Label": "AWS/ApiGateway lqxp0c7fb6 $default 4xx",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "Id": "api_5xx",
+      "Label": "AWS/ApiGateway lqxp0c7fb6 $default 5xx",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "Id": "ddb_read_units",
+      "Label": "AWS/DynamoDB partyfinder-dev-loadtest-table ConsumedReadCapacityUnits",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:39:00+00:00",
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00",
+        "2026-12-23T22:33:00+00:00",
+        "2026-12-23T22:32:00+00:00",
+        "2026-12-23T22:31:00+00:00",
+        "2026-12-23T22:30:00+00:00",
+        "2026-12-23T22:29:00+00:00"
+      ],
+      "Values": [
+        0,
+        27,
+        2596,
+        3003,
+        3211,
+        1297,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "Id": "ddb_gsi1_read_units",
+      "Label": "AWS/DynamoDB GSI1 partyfinder-dev-loadtest-table ConsumedReadCapacityUnits",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:39:00+00:00",
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00",
+        "2026-12-23T22:33:00+00:00",
+        "2026-12-23T22:32:00+00:00",
+        "2026-12-23T22:31:00+00:00",
+        "2026-12-23T22:30:00+00:00",
+        "2026-12-23T22:29:00+00:00"
+      ],
+      "Values": [
+        0,
+        0,
+        59491,
+        82186.5,
+        89377.5,
+        43995.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "Id": "ddb_throttled_query",
+      "Label": "AWS/DynamoDB Query partyfinder-dev-loadtest-table ThrottledRequests",
+      "StatusCode": "Complete",
+      "Timestamps": [],
+      "Values": []
+    },
+    {
+      "Id": "ddb_throttled_getitem",
+      "Label": "AWS/DynamoDB GetItem partyfinder-dev-loadtest-table ThrottledRequests",
+      "StatusCode": "Complete",
+      "Timestamps": [],
+      "Values": []
+    },
+    {
+      "Id": "ddb_latency_query",
+      "Label": "AWS/DynamoDB Query partyfinder-dev-loadtest-table SuccessfulRequestLatency",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        3.414671261621965,
+        3.7096357194325402,
+        4.201897851000391,
+        4.9150327799414075
+      ]
+    },
+    {
+      "Id": "ddb_latency_getitem",
+      "Label": "AWS/DynamoDB GetItem partyfinder-dev-loadtest-table SuccessfulRequestLatency",
+      "StatusCode": "Complete",
+      "Timestamps": [
+        "2026-12-23T22:38:00+00:00",
+        "2026-12-23T22:37:00+00:00",
+        "2026-12-23T22:36:00+00:00",
+        "2026-12-23T22:35:00+00:00",
+        "2026-12-23T22:34:00+00:00"
+      ],
+      "Values": [
+        1.195074074074074,
+        5.971921030331279,
+        6.5629467167932205,
+        6.712766113559642,
+        7.562806473816504
+      ]
+    },
+    {
+      "Id": "ddb_gsi1_latency_query",
+      "Label": "AWS/DynamoDB GSI1 Query partyfinder-dev-loadtest-table SuccessfulRequestLatency",
+      "StatusCode": "Complete",
+      "Timestamps": [],
+      "Values": []
+    }
+  ]
+}

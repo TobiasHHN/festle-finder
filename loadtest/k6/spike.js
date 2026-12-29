@@ -1,6 +1,6 @@
 // Spike scenario (feature 012): constant-rate burst, no think time.
 import exec from 'k6/execution';
-import { spikeOptions } from './config.js';
+import { spikeOptions, SETUP_SEARCH } from './config.js';
 import { search, details } from './flow.js';
 
 export const options = spikeOptions;
@@ -13,7 +13,8 @@ if (!API_URL) {
 const STEP = 'spike';
 
 export function setup() {
-  const ids = search(API_URL, STEP);
+  // Broad fixed query: a rotated set can match none of the seeded events.
+  const ids = search(API_URL, 'setup', new Date(), SETUP_SEARCH);
   if (ids.length === 0) {
     throw new Error('search returned no events: seed first (loadtest/seed)');
   }

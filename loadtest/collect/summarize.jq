@@ -9,7 +9,24 @@
 # boolean there (true = failed or true = passed) differs between k6 versions. If the numbers are missing, the k6
 # exit code decides (99 = a threshold failed, 0 = all passed; only the two nfr4 thresholds exist).
 
-def ep: if type == "number" then . else (.[0:19] + "Z" | fromdateiso8601) end;   # ISO (any fraction/+00:00 suffix) or epoch
+# ISO 8601 (Z, +HH:MM, -HH:MM, +HHMM, optional fraction, no suffix = UTC) or epoch number -> epoch seconds (UTC).
+# The date math is done here and not with fromdateiso8601: that one is off by 1 h in jq 1.6 when TZ is in summer time.
+# The AWS CLI returns timestamps with the local offset (e.g. +01:00). Fractions of a second are dropped.
+def ep:
+  if type == "number" then .
+  else capture("^(?<y>[0-9]{4})-(?<mo>[0-9]{2})-(?<d>[0-9]{2})[T ](?<h>[0-9]{2}):(?<mi>[0-9]{2}):(?<s>[0-9]{2})(\\.[0-9]+)?(Z|(?<sign>[+-])(?<oh>[0-9]{2}):?(?<om>[0-9]{2}))?$")
+    | (.mo | tonumber) as $mo
+    | ((.y | tonumber) - (if $mo <= 2 then 1 else 0 end)) as $y
+    | (($y / 400) | floor) as $era
+    | ($y - $era * 400) as $yoe
+    | (((153 * (($mo + 9) % 12) + 2) / 5 | floor) + (.d | tonumber) - 1) as $doy
+    | ($yoe * 365 + (($yoe / 4) | floor) - (($yoe / 100) | floor) + $doy) as $doe
+    | ($era * 146097 + $doe - 719468) * 86400
+      + (.h | tonumber) * 3600 + (.mi | tonumber) * 60 + (.s | tonumber)
+      - (if (.sign // "") == "" then 0
+         else (if .sign == "-" then -1 else 1 end) * ((.oh | tonumber) * 3600 + (.om | tonumber) * 60) end)
+  end;
+def utc: ep | todateiso8601;   # normalised for printing: 2026-12-18T10:00:00Z
 def r2: if type == "number" then ((. * 100 | round) / 100) else . end;
 def f: if . == null then "–" else (r2 | tostring) end;
 def sum0: if length == 0 then null else add end;
@@ -97,8 +114,8 @@ $run[0] as $r
   "",
   "- Stage: \($r.stage // "unknown")",
   "- Scenario: \($sc)",
-  "- Window: \($from) .. \($to)",
-  "- Run: \($r.startUtc // "–") .. \($r.endUtc // "–")",
+  "- Window: \($from | utc) .. \($to | utc)",
+  "- Run: \($r.startUtc | if . == null then "–" else utc end) .. \($r.endUtc | if . == null then "–" else utc end)",
   "- k6 version: \($r.k6Version // "unknown")",
   "- Lambda concurrency limit: \($r.concurrencyLimit | f)" + (if ($r.concurrencyLimit // null) != null and $r.concurrencyLimit < 100
       then "  WARNING: limit below 100, results are capped by the account quota (see AC-15 / T-12)" else "" end),
@@ -144,11 +161,11 @@ $run[0] as $r
   ""
 ]
 + (([ $al.Alarms[]? | .AlarmName as $n | .History[]?
-      | {t: .Timestamp, n: $n, s: (.HistorySummary // "")}
+      | {t: (.Timestamp | ep), n: $n, s: (.HistorySummary // "")}
       | . + ((.s | capture("from (?<o>[A-Z_]+) to (?<w>[A-Z_]+)")?) // {o: "?", w: "?"}) ]
     | sort_by(.t)) as $ev
    | if ($ev | length) == 0 then ["none"]
-     else ($ev | map("- \(.t) \(.n): \(.o) -> \(.w)")) end)
+     else ($ev | map("- \(.t | todateiso8601) \(.n): \(.o) -> \(.w)")) end)
 + [
   "",
   "## NFR-4",

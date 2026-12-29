@@ -193,6 +193,21 @@ done
   assert_contains "$LAST_OUTPUT" "Failed"
 )
 
+# 6b. aws is called with TZ=UTC, whatever the caller's TZ is
+(
+  stub_ok
+  R="${TEST_TMP:-$(mktemp -d)}/r6b"
+  new_run "$R" dev-loadtest
+  cat > "${STUB_DIR}/aws" <<EOT
+#!/usr/bin/env bash
+printf '%s\n' "\${TZ:-unset}" >> "${STUB_DIR}/tz.log"
+exec "${STUBS_BIN}/aws" "\$@"
+EOT
+  chmod +x "${STUB_DIR}/aws"
+  PATH="${STUB_DIR}:${PATH}" TZ=Europe/Berlin assert_exit 0 bash "$SCRIPT" "$R"
+  assert_eq "UTC" "$(sort -u "${STUB_DIR}/tz.log")" "TZ of aws calls"
+)
+
 # 7. missing run.json / usage
 (
   setup_stubs

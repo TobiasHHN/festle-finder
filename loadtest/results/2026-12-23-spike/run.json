@@ -1,0 +1,10 @@
+{
+  "stage": "dev-loadtest",
+  "scenario": "spike",
+  "startUtc": "2026-12-23T22:34:25Z",
+  "endUtc": "2026-12-23T22:43:03Z",
+  "k6Version": "k6 v2.4.0 (commit/devel, go1.27.5, darwin/arm64)",
+  "concurrencyLimit": 400,
+  "k6ExitCode": 130,
+  "steps": []
+}

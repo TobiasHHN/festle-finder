@@ -11,10 +11,13 @@ function parseJson(res) {
   }
 }
 
-/** GET /events with a rotated parameter set; returns the ids of the returned items. */
-export function search(baseUrl, step, now = new Date()) {
-  const idx = (Math.max(__VU, 1) + __ITER) % searchParams.length;
-  const url = `${baseUrl}/events?${searchQuery(searchParams[idx], now)}`;
+/** GET /events with `params`, or a rotated parameter set; returns the ids of the returned items. */
+export function search(baseUrl, step, now = new Date(), params) {
+  // __VU / __ITER do not exist in setup(); fall back to 0 there.
+  const vu = typeof __VU === 'undefined' ? 0 : __VU;
+  const iter = typeof __ITER === 'undefined' ? 0 : __ITER;
+  const idx = (Math.max(vu, 1) + iter) % searchParams.length;
+  const url = `${baseUrl}/events?${searchQuery(params || searchParams[idx], now)}`;
   const res = http.get(url, { tags: { name: 'search', step } });
   const body = parseJson(res);
   const ok = check(res, {

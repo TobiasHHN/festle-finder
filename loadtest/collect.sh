@@ -12,6 +12,10 @@
 # Env: COLLECT_POLL_SLEEP (seconds between Logs Insights polls, default 2), COLLECT_POLL_MAX (polls, default 90).
 set -euo pipefail
 
+# The AWS CLI prints timestamps in local time (with offset): run everything in UTC so the raw JSON files are UTC.
+# It also keeps jq's date functions (iso_shift, iso_epoch) free of the jq 1.6 summer-time offset.
+export TZ=UTC
+
 COLLECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/collect"
 # shellcheck source=../scripts/deploy/lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../scripts/deploy/lib.sh"

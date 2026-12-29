@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  stressSteps, stressOptions, spikeOptions, stepAt, stepBoundaries,
+  stressSteps, stressOptions, spikeOptions, stepAt, stepBoundaries, SETUP_SEARCH,
   CENTER, searchParams, searchQuery, estimateRequests, EVENT_TYPES,
 } from '../k6/config.js';
 
@@ -98,4 +98,11 @@ test('search params and query', () => {
     searchQuery({ radiusKm: 5, windowDays: 60, limit: 20 }, now),
     'lat=49.14&lng=9.22&radiusKm=5&from=2026-01-01T00%3A00%3A00Z&to=2026-03-02T00%3A00%3A00Z&limit=20',
   );
+});
+
+test('SETUP_SEARCH is broad and has no type filter', () => {
+  assert.equal(SETUP_SEARCH.radiusKm, 50);
+  assert.equal(SETUP_SEARCH.windowDays, 60);
+  assert.equal(SETUP_SEARCH.limit, 50);
+  assert.ok(!('type' in SETUP_SEARCH));
 });
